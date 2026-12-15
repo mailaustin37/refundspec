@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "kind": "refunds",
+  "currency": "GBP",
+  "requests": {"A": 1100, "B": 1100}
+}

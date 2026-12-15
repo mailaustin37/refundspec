@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "kind": "refunds",
+  "currency": "GBP",
+  "requests": {"A": 1100, "B": 1100},
+  "histories": [
+    {"id": "first", "events": [{"ref": "A", "status": "succeeded"}]},
+    {"id": "second", "events": [{"ref": "B", "status": "succeeded"}]}
+  ]
+}

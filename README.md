@@ -1,0 +1,107 @@
+# RefundSpec
+
+Two refunds are worth £11 each. One succeeded, one is pending. Would your test fail if the wrong one succeeded?
+
+RefundSpec checks whether the fields in a test can distinguish different expected outcomes. It prints a conflicting pair, searches for the smallest extra sets of fields that separate every pair in the sample, and can write a standalone Python regression test.
+
+This is a development preview. It works offline on synthetic JSON. It has no runtime dependencies and makes no network calls.
+
+## Try it in a minute
+
+Use Python 3.9 or later from the project root.
+
+```sh
+python3 -m refundspec examples/events.json
+```
+
+The example has two histories.
+
+| History | Request A | Request B | Total succeeded | Total pending |
+| --- | --- | --- | ---: | ---: |
+| first | succeeded | pending | £11 | £11 |
+| second | pending | succeeded | £11 | £11 |
+
+The command exits with code 1 because the totals look identical. Rerun it with an observation of which references succeeded.
+
+```sh
+python3 -m refundspec examples/events.json --add succeeded_refs
+```
+
+That distinguishes these two examples. Try a wider sample.
+
+```sh
+python3 -m refundspec examples/equal.json --add succeeded_refs
+python3 -m refundspec examples/equal.json --add succeeded_refs --add pending_refs
+```
+
+With nine possible histories, the first command still finds ambiguity. Neither request may have succeeded, and a pending request can trade places with a failed one. The second command distinguishes all nine histories because each request must be in exactly one of three states.
+
+## Write a regression test
+
+```sh
+python3 -m refundspec examples/events.json --test test_totals.py
+python3 test_totals.py
+```
+
+Both commands above are expected to report a failure. The generated test is independent of this package and includes the supplied examples. To see the passing control, include the missing observation.
+
+```sh
+python3 -m refundspec examples/events.json --add succeeded_refs --test test_with_refs.py
+python3 test_with_refs.py
+```
+
+Review the `observations` function before adopting the test. It reads fields from a fixture. To check a real integration, capture equivalent observations from the component you are testing and compare them with an independently specified expectation. The generated test checks the examples, without calling your application. Existing files are never overwritten.
+
+## Supply your own examples
+
+### Refund requests
+
+Start with [equal.json](examples/equal.json) to generate all pending, succeeded and failed combinations for one to six requests. Amounts are positive integers in minor units for a single currency.
+
+```json
+{
+  "version": 1,
+  "kind": "refunds",
+  "currency": "GBP",
+  "requests": {"A": 1100, "B": 1100}
+}
+```
+
+To supply exact histories instead, add the `histories` list from [events.json](examples/events.json). Each history has a unique `id` and an `events` array of objects with `ref` and `status`. A terminal status is either `succeeded` or `failed`. Each request can have at most one terminal observation in a history. No observation means pending in this model, even if an external system might already have completed the refund.
+
+The expected outcome is the observed state of each reference. The default test sees just the three totals. The candidate observations are sorted reference lists for each state. This checks which information survives aggregation. It cannot infer settlement from a missing event.
+
+### Labelled cases
+
+Use [split.json](examples/split.json) for an independent answer key. The file defines `observe`, `candidates` and a list of `cases`. Each case supplies a unique `id`, an expected `outcome` and a `facts` object with exactly the stated fields. Only include observations your test could genuinely obtain. Putting the answer itself in a candidate field would make the result meaningless.
+
+The example has three €10 payments. Both histories have €6.67 booked across two payments and a second proposal of €6.68, €4.45 and €6.67. If the first payment already carries €3.33, the proposal would take it to €10.01. If that €3.33 belongs to the last payment, all three fit.
+
+```sh
+python3 -m refundspec examples/split.json --json
+python3 -m refundspec examples/split.json --add booked_by_source
+```
+
+The CLI accepts JSON on standard input with `-`. Use `--json` for machine-readable results, including one witness pair per ambiguous group. Use synthetic identifiers only. The report and any generated test may contain input data.
+
+## Interpret the result
+
+| Exit | Meaning |
+| ---: | --- |
+| 0 | All different outcomes have different observations in this sample. |
+| 1 | At least two different outcomes share observations. |
+| 2 | Input, usage or output error. |
+
+The checker groups cases by observed values, then examines candidate field combinations in increasing size. It returns every smallest combination that resolves every conflicting group. An ambiguous result with no suggestions means even all supplied candidates were insufficient. A distinct result applies only to the supplied catalogue. Minimum size counts fields, with no weighting for availability or cost.
+
+Objects compare by key and value. Array order matters. The checker distinguishes JSON booleans, integers and decimal values. Use 2 to 1,024 cases with at least two different outcomes, up to 32 observed fields and 10 candidates. Names and case IDs accept letters, digits, dots, hyphens and underscores up to 72 characters. Inputs are limited to 2 MiB.
+
+This preview does not model partial completions within a request, reversals, contradictory events or currency conversion. It cannot authorise a refund or determine whether money moved. It has no direct connection to a payment provider.
+
+## Develop locally
+
+```sh
+python3 -B -m unittest -v
+```
+
+You can also install the project into a virtual environment with `python3 -m pip install .` and invoke `refundspec` directly. The build uses setuptools. Running from the source directory requires only Python.

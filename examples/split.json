@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "kind": "cases",
+  "observe": ["paid", "visible", "proposed", "booked_total", "parts"],
+  "candidates": ["booked_by_source", "currency"],
+  "cases": [
+    {
+      "id": "first-and-middle",
+      "outcome": "above_capacity",
+      "facts": {"paid": [1000, 1000, 1000], "visible": [0, 334, 0], "proposed": [668, 445, 667],
+                "booked_total": 667, "parts": 2, "booked_by_source": [333, 334, 0], "currency": "EUR"}
+    },
+    {
+      "id": "middle-and-last",
+      "outcome": "within_capacity",
+      "facts": {"paid": [1000, 1000, 1000], "visible": [0, 334, 0], "proposed": [668, 445, 667],
+                "booked_total": 667, "parts": 2, "booked_by_source": [0, 334, 333], "currency": "EUR"}
+    }
+  ]
+}
