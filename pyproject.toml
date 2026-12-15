@@ -1,14 +1,20 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "refundspec"
 version = "0.1.0.dev1"
-description = "Find refund histories that a test cannot tell apart"
+description = "Find refund histories that your tests cannot tell apart."
 requires-python = ">=3.9"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = []
+
+[project.urls]
+Repository = "https://github.com/mailaustin37/refundspec"
+Issues = "https://github.com/mailaustin37/refundspec/issues"
 
 [project.scripts]
 refundspec = "refundspec.__main__:main"

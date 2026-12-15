@@ -1,5 +1,7 @@
 # RefundSpec
 
+[![Tests](https://github.com/mailaustin37/refundspec/actions/workflows/tests.yml/badge.svg)](https://github.com/mailaustin37/refundspec/actions/workflows/tests.yml)
+
 Two refunds are worth £11 each. One succeeded, one is pending. Would your test fail if the wrong one succeeded?
 
 RefundSpec checks whether the fields in a test can distinguish different expected outcomes. It prints a conflicting pair, searches for the smallest extra sets of fields that separate every pair in the sample, and can write a standalone Python regression test.
@@ -8,9 +10,11 @@ This is a development preview. It works offline on synthetic JSON. It has no run
 
 ## Try it in a minute
 
-Use Python 3.9 or later from the project root.
+Use Python 3.9 or later. Run these commands from a terminal.
 
 ```sh
+git clone https://github.com/mailaustin37/refundspec.git
+cd refundspec
 python3 -m refundspec examples/events.json
 ```
 
@@ -105,3 +109,11 @@ python3 -B -m unittest -v
 ```
 
 You can also install the project into a virtual environment with `python3 -m pip install .` and invoke `refundspec` directly. The build uses setuptools. Running from the source directory requires only Python.
+
+## Feedback
+
+If a test case is hard to express, [open an issue](https://github.com/mailaustin37/refundspec/issues) with a small synthetic example, what the test can observe and which outcomes it needs to distinguish. Leave out real payment details and customer data.
+
+## Licence
+
+[MIT](LICENSE)
