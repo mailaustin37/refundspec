@@ -40,6 +40,16 @@ python3 -m refundspec examples/equal.json --add succeeded_refs --add pending_ref
 
 With nine possible histories, the first command still finds ambiguity. Neither request may have succeeded, and a pending request can trade places with a failed one. The second command distinguishes all nine histories because each request must be in exactly one of three states.
 
+## Try a marketplace refund
+
+The [Stripe Connect example](examples/stripe-connect/README.md) uses four offline captures from the Node.js SDK. Every request refunds £25, yet the instructions for the seller's transfer and platform fee differ. Run the saved cases with Python alone.
+
+```sh
+python3 -m refundspec examples/stripe-connect/cases.json --add reverse_transfer
+```
+
+The command exits with code 1. Look at the two matching requests, then add the field RefundSpec suggests.
+
 ## Write a regression test
 
 ```sh

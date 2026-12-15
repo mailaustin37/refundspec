@@ -1,0 +1,13 @@
+{
+  "name": "refundspec-stripe-connect-example",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Capture synthetic destination charge refund requests in memory",
+  "engines": {"node": ">=26"},
+  "scripts": {
+    "test": "node --permission --allow-fs-read=. capture.cjs"
+  },
+  "dependencies": {
+    "stripe": "23.3.0"
+  }
+}

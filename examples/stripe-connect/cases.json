@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "kind": "cases",
+  "observe": [
+    "method",
+    "route",
+    "charge",
+    "amount"
+  ],
+  "candidates": [
+    "reverse_transfer",
+    "refund_application_fee"
+  ],
+  "cases": [
+    {
+      "id": "defaults",
+      "outcome": "platform_covers_refund",
+      "facts": {
+        "method": "POST",
+        "route": "/v1/refunds",
+        "charge": "ch_fixture",
+        "amount": 2500,
+        "reverse_transfer": false,
+        "refund_application_fee": false
+      }
+    },
+    {
+      "id": "explicit-defaults",
+      "outcome": "platform_covers_refund",
+      "facts": {
+        "method": "POST",
+        "route": "/v1/refunds",
+        "charge": "ch_fixture",
+        "amount": 2500,
+        "reverse_transfer": false,
+        "refund_application_fee": false
+      }
+    },
+    {
+      "id": "reversal",
+      "outcome": "reverse_transfer_keep_fee",
+      "facts": {
+        "method": "POST",
+        "route": "/v1/refunds",
+        "charge": "ch_fixture",
+        "amount": 2500,
+        "reverse_transfer": true,
+        "refund_application_fee": false
+      }
+    },
+    {
+      "id": "reversal-and-fee",
+      "outcome": "reverse_transfer_return_fee",
+      "facts": {
+        "method": "POST",
+        "route": "/v1/refunds",
+        "charge": "ch_fixture",
+        "amount": 2500,
+        "reverse_transfer": true,
+        "refund_application_fee": true
+      }
+    }
+  ]
+}
