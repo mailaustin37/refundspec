@@ -8,6 +8,8 @@ RefundSpec checks whether the fields in a test can distinguish different expecte
 
 This is a development preview. It works offline on synthetic JSON. It has no runtime dependencies and makes no network calls.
 
+**Do you write refund tests?** [Try the £25 marketplace example](https://github.com/mailaustin37/refundspec/issues/1) and tell me which assertion you would change, if any. You can run it with Python alone.
+
 ## Try it in a minute
 
 Use Python 3.9 or later. Run these commands from a terminal.

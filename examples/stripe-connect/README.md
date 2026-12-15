@@ -56,4 +56,4 @@ If RefundSpec suggests a field, add the assertion to your application test. Chan
 
 ## Share a useful result
 
-If you tried this, what did your existing test check, what did it miss and did you change it? A short [issue](https://github.com/mailaustin37/refundspec/issues/new) with an invented example is enough. Leave out customer information, live identifiers and payment credentials.
+If you tried this, [leave a comment on the example](https://github.com/mailaustin37/refundspec/issues/1). What did your test check, and would you change anything? If you got stuck, tell me where. Use invented examples and leave out customer information, live identifiers and payment credentials.
