@@ -8,7 +8,9 @@ RefundSpec checks whether the fields in a test can distinguish different expecte
 
 This is a development preview. It works offline on synthetic JSON. It has no runtime dependencies and makes no network calls.
 
-**Do you write refund tests?** [Try the £25 marketplace example](https://github.com/mailaustin37/refundspec/issues/1) and tell me which assertion you would change, if any. You can run it with Python alone.
+**Do you write refund tests?** [Try the £25 marketplace example](https://github.com/mailaustin37/refundspec/issues/1) and tell me which assertion you would change, if any. [Download the example as a ZIP](https://github.com/mailaustin37/refundspec/archive/e957b5a5fcdc64a714e0dfe2a82b45ec8b83f0c3.zip) or clone the repository below.
+
+I used RefundSpec while investigating [a Stripe Connect refund in Stacks](https://github.com/stacksjs/stacks/issues/3692). With transfer reversal disabled, the request could still ask for the application fee back. Checking the reversal flag alone missed the difference. The [maintainer fixed the request builder and added regression tests](https://github.com/stacksjs/stacks/issues/3692#issuecomment-7740146826).
 
 ## Try it in a minute
 
