@@ -10,7 +10,9 @@ This is a development preview. It works offline on synthetic JSON. It has no run
 
 **Do you write refund tests?** [Try the £25 marketplace example](https://github.com/mailaustin37/refundspec/issues/1) and tell me which assertion you would change, if any. [Download the example as a ZIP](https://github.com/mailaustin37/refundspec/archive/e957b5a5fcdc64a714e0dfe2a82b45ec8b83f0c3.zip) or clone the repository below.
 
-I used RefundSpec while investigating [a Stripe Connect refund in Stacks](https://github.com/stacksjs/stacks/issues/3692). With transfer reversal disabled, the request could still ask for the application fee back. Checking the reversal flag alone missed the difference. The [maintainer fixed the request builder and added regression tests](https://github.com/stacksjs/stacks/issues/3692#issuecomment-7740146826).
+## [What my £25 refund test missed in StacksJS](articles/stacksjs-refunds.md)
+
+My test checked the refund amount and the seller’s transfer, but missed a request to return part of the platform fee. The article walks through [the issue I reported](https://github.com/stacksjs/stacks/issues/3692), [the maintainer’s fix](https://github.com/stacksjs/stacks/issues/3692#issuecomment-7740146826) and the four requests I compared with RefundSpec. [Run the Python example](articles/stacksjs-refunds.md#try-the-four-cases-yourself) without a Stripe account.
 
 ## Try it in a minute
 
