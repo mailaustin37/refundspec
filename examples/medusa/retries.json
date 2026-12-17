@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "kind": "cases",
+  "observe": [
+    "latest",
+    "count",
+    "first_retry_total"
+  ],
+  "candidates": [
+    "earlier",
+    "second_retry_total"
+  ],
+  "cases": [
+    {
+      "id": "A",
+      "outcome": "correct",
+      "facts": {
+        "latest": 15,
+        "count": 2,
+        "first_retry_total": 25,
+        "earlier": 10,
+        "second_retry_total": 25
+      }
+    },
+    {
+      "id": "B",
+      "outcome": "incorrect",
+      "facts": {
+        "latest": 15,
+        "count": 2,
+        "first_retry_total": 25,
+        "earlier": 25,
+        "second_retry_total": 25
+      }
+    },
+    {
+      "id": "C",
+      "outcome": "incorrect",
+      "facts": {
+        "latest": 15,
+        "count": 2,
+        "first_retry_total": 10,
+        "earlier": 10,
+        "second_retry_total": 10
+      }
+    },
+    {
+      "id": "D",
+      "outcome": "correct",
+      "facts": {
+        "latest": 15,
+        "count": 2,
+        "first_retry_total": 40,
+        "earlier": 25,
+        "second_retry_total": 40
+      }
+    },
+    {
+      "id": "E",
+      "outcome": "incorrect",
+      "facts": {
+        "latest": 15,
+        "count": 2,
+        "first_retry_total": 40,
+        "earlier": 25,
+        "second_retry_total": 55
+      }
+    }
+  ]
+}
