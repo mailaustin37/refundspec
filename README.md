@@ -10,6 +10,14 @@ This is a development preview. It works offline on synthetic JSON. It has no run
 
 **Do you write refund tests?** [Try the £25 marketplace example](https://github.com/mailaustin37/refundspec/issues/1) and tell me which assertion you would change, if any. [Download the example as a ZIP](https://github.com/mailaustin37/refundspec/archive/e957b5a5fcdc64a714e0dfe2a82b45ec8b83f0c3.zip) or clone the repository below.
 
+## [When two successful refunds add up to the wrong total](articles/medusa-refunds.md)
+
+A refund total stayed at £25 through two retries. In one case it was correct. In another it was £15 short. [Try the five Medusa cases](articles/medusa-refunds.md#try-the-five-cases-yourself) and see why checking the earlier refund and retrying twice catch different mistakes. From the project root, run the example with Python 3.9 or later.
+
+```sh
+python3 -m examples.medusa.check_retries
+```
+
 ## [What my £25 refund test missed in StacksJS](articles/stacksjs-refunds.md)
 
 My test checked the refund amount and the seller’s transfer, but missed a request to return part of the platform fee. The article walks through [the issue I reported](https://github.com/stacksjs/stacks/issues/3692), [the maintainer’s fix](https://github.com/stacksjs/stacks/issues/3692#issuecomment-7740146826) and the four requests I compared with RefundSpec. [Run the Python example](articles/stacksjs-refunds.md#try-the-four-cases-yourself) without a Stripe account.
