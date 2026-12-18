@@ -115,3 +115,38 @@ test("the custom starter has a single useful extra check", () => {
   assert.deepEqual(fromTable(starter).report.minimum_additions, [["refunded_item"]]);
   assert.equal(fromTable(starter, ["refunded_item"]).report.result, "distinct");
 });
+
+import { retryOnce, startWorker } from "../dist/loader.mjs";
+test("a failed runtime is terminated and a fresh one can recover", async () => {
+  let attempts = 0,
+    stops = 0;
+  const create = () => {
+    attempts++;
+    const w = { terminate: () => stops++ };
+    queueMicrotask(() => w.onmessage({ data: attempts === 1 ? { failed: true } : { ready: true } }));
+    return w;
+  };
+  const ready = await retryOnce(
+    () => startWorker(create),
+    async () => {},
+  );
+  assert.equal(attempts, 2);
+  assert.equal(stops, 1);
+  assert.equal(ready.onerror, null);
+});
+test("a persistent failure stops after one retry and a successful load runs once", async () => {
+  let attempts = 0;
+  await assert.rejects(
+    retryOnce(
+      async () => {
+        attempts++;
+        throw Error("Offline");
+      },
+      async () => {},
+    ),
+    /Offline/,
+  );
+  assert.equal(attempts, 2);
+  assert.equal(await retryOnce(async () => ++attempts), 3);
+  assert.equal(attempts, 3);
+});

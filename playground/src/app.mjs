@@ -1,3 +1,4 @@
+import { retryOnce, startWorker } from "./loader.mjs";
 import {
   columns,
   headings,
@@ -23,7 +24,7 @@ const pretty = (value) => JSON.stringify(value, null, 2);
 for (const node of document.querySelectorAll("[data-icon]"))
   node.replaceWith(document.createRange().createContextualFragment(icon(node.dataset.icon)));
 
-const worker = new Worker(new URL("./worker.mjs", import.meta.url), { type: "module" });
+let worker;
 let samples,
   docs,
   own,
@@ -41,26 +42,46 @@ const caseId = (id) =>
 
 function fault() {
   failure = true;
+  invalidate();
   $("runtime").className = "error";
-  $("runtime").textContent = "Could not load Python";
-  errorPanel(
-    "Check your connection and reload the page. You can also run the examples from the GitHub repository using Python 3.9 or later.",
-  );
+  $("runtime").textContent = "Playground unavailable";
+  $("analysis").setAttribute("aria-busy", "false");
+  $("analysis").innerHTML =
+    '<h2>Could not load the playground</h2><p>Check your connection. You can also run the examples from GitHub with Python 3.9 or later.</p><button class="primary wide" id="restart">Try again</button>';
+  $("restart").onclick = () => (docs ? start() : location.reload());
+  $("announce").textContent = "Could not load the playground. Try again.";
 }
-worker.onerror = fault;
-worker.onmessage = ({ data }) => {
-  if (data.failed) return fault();
-  if (data.ready) {
-    $("runtime").textContent = "Runs in your browser";
-    $("runtime").className = "ready";
-    return;
+async function start() {
+  worker?.terminate();
+  worker = null;
+  failure = false;
+  $("runtime").className = "";
+  $("runtime").textContent = "Loading Python";
+  $("analysis").setAttribute("aria-busy", "true");
+  $("analysis").innerHTML =
+    "<h2>Checking the cases…</h2><p>Loading Python in your browser. The first visit downloads about 14 MB of files.</p>";
+  try {
+    worker = await retryOnce(() =>
+      startWorker(() => new Worker(new URL("./worker.mjs", import.meta.url), { type: "module" })),
+    );
+  } catch {
+    return fault();
   }
+  worker.onerror = fault;
+  worker.onmessage = onAnalysis;
+  $("runtime").textContent = "Runs in your browser";
+  $("runtime").className = "ready";
+  const invalid = mode === "table" && $("grid").querySelector("[aria-invalid=true]");
+  if (invalid) return errorPanel("Enter a whole number for " + invalid.getAttribute("aria-label") + ".");
+  queue();
+}
+function onAnalysis({ data }) {
   if (failure || data.id !== seq) return;
   if (data.error) return errorPanel(data.error);
   active = data;
   $("export").disabled = false;
   drawAnalysis(data.report);
-};
+}
 function invalidate() {
   clearTimeout(timer);
   active = null;
@@ -71,7 +92,7 @@ function invalidate() {
   closeExport();
 }
 function queue(delay = 0) {
-  if (failure) return;
+  if (failure || !worker) return;
   invalidate();
   timer = setTimeout(() => worker.postMessage({ id: seq, raw: rawData() }), delay);
 }
@@ -449,12 +470,20 @@ function download(test) {
 }
 $("python").onclick = () => download(true);
 $("json").onclick = () => download(false);
+async function asset(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("Example unavailable");
+  return response;
+}
 try {
-  samples = await (await fetch("./examples.json")).json();
+  [samples, starter] = await Promise.all([
+    retryOnce(async () => (await asset("./examples.json")).json()),
+    retryOnce(async () => (await asset("./starter.json")).text()),
+  ]);
   docs = structuredClone(samples);
-  starter = await (await fetch("./starter.json")).text();
   own = starter;
   choose(exampleFromHash(location.hash));
+  start();
   window.addEventListener("hashchange", () => choose(exampleFromHash(location.hash)));
 } catch {
   fault();
