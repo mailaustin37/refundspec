@@ -8,6 +8,8 @@ With a [Stripe Connect destination charge](https://docs.stripe.com/connect/desti
 
 While reviewing how StacksJS builds refund requests, I wondered whether my test would catch a mistake in either decision. I used [RefundSpec](https://github.com/mailaustin37/refundspec), a Python tool I built to find cases where two different outcomes look identical to a test.
 
+[Try the four requests in your browser](https://mailaustin37.github.io/refundspec/#stacksjs). Look at C and D. Both refund the same amount and leave the seller’s transfer alone. Which field would you check next?
+
 ## Two checks that passed
 
 I wanted the marketplace to cover the £25. I ran [the Stripe Connect refund helper in StacksJS](https://github.com/stacksjs/stacks/blob/4b6d143bb51d640b168f58cdebb0e11fc3d6b317/storage/framework/core/payments/src/connect/refund.ts#L90-L109) locally with a synthetic destination charge. I checked the amount in pence and made sure the request didn’t ask Stripe to reverse the transfer.
@@ -76,6 +78,8 @@ I [reported the case to StacksJS](https://github.com/stacksjs/stacks/issues/3692
 Four of my seven focused checks passed on the original helper. All seven passed on Glenn’s revision. [Glenn reported 57 passing checks](https://github.com/stacksjs/stacks/issues/3692#issuecomment-7740146826) across three test files. My checks ran locally against the request builder. No money moved.
 
 ## Try the four cases yourself
+
+In the [playground](https://mailaustin37.github.io/refundspec/#stacksjs), tick **Return fee**. Then untick **Reverse transfer** and see which pair looks identical now. The Python version below runs the same comparisons offline.
 
 You need Python 3.9 or later. You don’t need a Stripe account or any extra packages. To run [the example](../examples/stacksjs/check_fee.py) from a fresh copy of the repository, use these commands.
 

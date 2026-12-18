@@ -6,9 +6,17 @@ Two refunds are worth £11 each. One succeeded, one is pending. Would your test 
 
 RefundSpec checks whether the fields in a test can distinguish different expected outcomes. It prints a conflicting pair, searches for the smallest extra sets of fields that separate every pair in the sample, and can write a standalone Python regression test.
 
-This is a development preview. It works offline on synthetic JSON. It has no runtime dependencies and makes no network calls.
+**[Try RefundSpec in your browser](https://mailaustin37.github.io/refundspec/)**. Start with the five Medusa cases. Tick **Earlier** and watch one conflict disappear. Tick **Retry 2** to resolve the other. No sign-up or installation is needed.
 
-**Do you write refund tests?** [Try the £25 marketplace example](https://github.com/mailaustin37/refundspec/issues/1) and tell me which assertion you would change, if any. [Download the example as a ZIP](https://github.com/mailaustin37/refundspec/archive/e957b5a5fcdc64a714e0dfe2a82b45ec8b83f0c3.zip) or clone the repository below.
+| What would your test miss? | Try it in the playground |
+| --- | --- |
+| A stale total after a successful refund | [Medusa refund retries](https://mailaustin37.github.io/refundspec/#medusa) |
+| A platform fee returned by mistake | [StacksJS fee flags](https://mailaustin37.github.io/refundspec/#stacksjs) |
+| A change in who covers the refund | [Stripe Connect fees](https://mailaustin37.github.io/refundspec/#stripe) |
+
+[Try two cases from a test you maintain](https://mailaustin37.github.io/refundspec/#custom). Use invented values. The playground runs in your browser and keeps your inputs in the tab. The Python command-line tool works offline with no runtime dependencies. Both are development previews.
+
+[Which assertion did you change or keep?](https://github.com/mailaustin37/refundspec/issues/new?template=playground.yml) A short public report helps me improve the examples. You can also [join the £25 marketplace pilot](https://github.com/mailaustin37/refundspec/issues/1).
 
 ## [When two successful refunds add up to the wrong total](articles/medusa-refunds.md)
 

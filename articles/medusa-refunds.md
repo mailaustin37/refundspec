@@ -8,6 +8,8 @@ Now change the first refund to £25. The latest refund is still £15. Both recor
 
 I came across both results while testing a refund fix in [Medusa](https://github.com/medusajs/medusa), an open source commerce platform. I used [RefundSpec](https://github.com/mailaustin37/refundspec), a Python tool I built, to see which checks could tell the two cases apart. Then I wrote a regression test and tried two ways of breaking the code.
 
+[Try the five refund histories in your browser](https://mailaustin37.github.io/refundspec/#medusa). Can you find the two checks that separate them? You can follow along without installing Python or Medusa.
+
 ## Where the update stopped
 
 In [Medusa issue #18260](https://github.com/medusajs/medusa/issues/18260), [petrhlavacekcz](https://github.com/petrhlavacekcz) reported that a refund could succeed while Medusa’s summary of refunds on the payment collection stayed at zero.
@@ -92,6 +94,8 @@ A and B show why a stable total can still be wrong. D and E show why a correct f
 In a real test I’d calculate the expected total from the refunds I requested, assert it after each retry and check that the refund IDs stayed the same. I’d also verify that the provider received the second refund request only once.
 
 ## Try it on a test you maintain
+
+[Open the two-case starter](https://mailaustin37.github.io/refundspec/#custom) to try your own example in the browser, or use the command line below.
 
 Copy `examples/medusa/retries.json` to `my-cases.json` in the project root. Start with two invented histories. Give each one an independent outcome, put the fields your test checks in `observe` and list other fields you could check in `candidates`. Include every field in each case’s `facts`.
 
