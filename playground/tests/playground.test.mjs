@@ -1,0 +1,117 @@
+import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { loadPyodide } from "pyodide";
+import { connect } from "../dist/engine.mjs";
+import { newRow, retryOutcome, toggle } from "../dist/model.mjs";
+
+const samples = JSON.parse(readFileSync("dist/examples.json", "utf8"));
+const files = Object.fromEntries(
+  ["core.py", "__init__.py", "__main__.py"].map((f) => [f, readFileSync("dist/engine/" + f, "utf8")]),
+);
+const run = connect(await loadPyodide(), files);
+const fromTable = (input, fields = []) => {
+  const doc = structuredClone(input);
+  fields.forEach((field) => toggle(doc, field));
+  return run(JSON.stringify(doc));
+};
+
+test("browser fixtures and Python sources match RefundSpec", () => {
+  for (const [file, content] of Object.entries(files))
+    assert.equal(content, readFileSync("../refundspec/" + file, "utf8"));
+  for (const [sample, path] of [
+    ["medusa", "medusa/retries.json"],
+    ["stripe", "stripe-connect/cases.json"],
+  ]) {
+    assert.deepEqual(samples[sample], JSON.parse(readFileSync("../examples/" + path, "utf8")));
+  }
+});
+test("the four combinations reproduce the article and export independent tests", () => {
+  for (const [fields, expected] of [
+    [[], ["AB", "DE"]],
+    [["earlier"], ["DE"]],
+    [["second_retry_total"], ["AB"]],
+    [["earlier", "second_retry_total"], []],
+  ]) {
+    const result = fromTable(samples.medusa, fields);
+    assert.equal(result.report.ambiguous_groups, expected.length);
+    assert.deepEqual(
+      result.report.witnesses.map(([a, b]) => a.id + b.id),
+      expected,
+    );
+    const native = spawnSync("python3", ["-B", "-m", "refundspec", "-", "--json"], {
+      cwd: "..",
+      input: result.raw,
+      encoding: "utf8",
+    });
+    assert.deepEqual(JSON.parse(native.stdout), result.report);
+    const test = spawnSync("python3", ["-I", "-"], { input: result.test, encoding: "utf8" });
+    assert.equal(test.status, expected.length ? 1 : 0, test.stderr);
+    if (expected.length) assert.match(test.stderr, /look identical/);
+    else assert.match(test.stderr, /OK/);
+  }
+});
+test("Stripe Connect needs the fee and transfer fields", () => {
+  const { stripe } = samples;
+  assert.equal(fromTable(stripe).report.ambiguous_groups, 1);
+  for (const key of stripe.candidates) assert.equal(fromTable(stripe, [key]).report.result, "ambiguous");
+  assert.equal(fromTable(stripe, stripe.candidates).report.result, "distinct");
+});
+test("editable totals use the intended sum after both retries", () => {
+  for (const row of samples.medusa.cases) assert.equal(retryOutcome(row.facts), row.outcome);
+  const more = newRow(samples.medusa.cases);
+  assert.equal(more.id, "F");
+  assert.equal(more.outcome, "correct");
+  more.facts.second_retry_total += 1;
+  assert.equal(retryOutcome(more.facts), "incorrect");
+  assert.equal(samples.medusa.cases.at(-1).facts.second_retry_total, 55);
+});
+test("bad JSON and duplicate keys yield messages and the next run recovers", () => {
+  assert.match(run("{").error, /Line 1/);
+  assert.match(run('{"version":1,"version":1}').error, /Duplicate/);
+  assert.match(run("{}").error, /version/);
+  assert.equal(run(readFileSync("../examples/events.json", "utf8")).report.result, "ambiguous");
+});
+test("indistinguishable labels and underspecified cases have different results", () => {
+  const doc = structuredClone(samples.medusa);
+  doc.cases = doc.cases.slice(0, 2);
+  doc.cases[1].facts = { ...doc.cases[0].facts };
+  assert.deepEqual(fromTable(doc).report.minimum_additions, []);
+  doc.cases[1].outcome = doc.cases[0].outcome;
+  assert.match(fromTable(doc).error, /two distinct outcomes/);
+});
+test("comparisons retain exact integers and distinguish strings from numbers", () => {
+  const json =
+    '{"version":1,"kind":"cases","observe":["amount"],"candidates":["ref"],"cases":[{"id":"one","outcome":1,"facts":{"amount":4,"ref":9007199254740992}},{"id":"two","outcome":2,"facts":{"amount":4,"ref":9007199254740993}}]}';
+  assert.deepEqual(run(json).contrasts[0].values, ["9007199254740992", "9007199254740993"]);
+  const other = json.replace("9007199254740993", '"9007199254740992"');
+  assert.deepEqual(run(other).contrasts[0].values, ["9007199254740992", '"9007199254740992"']);
+});
+import { exampleFromHash } from "../dist/model.mjs";
+test("article links open the matching fixtures without accepting arbitrary inputs", () => {
+  for (const name of ["stacksjs", "medusa", "stripe", "custom"])
+    assert.equal(exampleFromHash("#" + name), name);
+  for (const hash of ["", "#bogus", "#constructor", "#__proto__", "#medusa?amount=5"])
+    assert.equal(exampleFromHash(hash), "medusa");
+});
+test("StacksJS opens on C and D and supports the alternative fee-only exercise", () => {
+  const { stacksjs } = samples;
+  const first = fromTable(stacksjs).report;
+  assert.deepEqual(
+    first.witnesses[0].map((c) => c.id),
+    ["C", "D"],
+  );
+  assert.deepEqual(first.minimum_additions, [["refund_application_fee"]]);
+  const opposite = fromTable(stacksjs, ["reverse_transfer", "refund_application_fee"]).report;
+  assert.deepEqual(
+    opposite.witnesses[0].map((c) => c.id),
+    ["A", "D"],
+  );
+  assert.equal(fromTable(stacksjs, ["refund_application_fee"]).report.result, "distinct");
+});
+test("the custom starter has a single useful extra check", () => {
+  const starter = JSON.parse(readFileSync("dist/starter.json", "utf8"));
+  assert.deepEqual(fromTable(starter).report.minimum_additions, [["refunded_item"]]);
+  assert.equal(fromTable(starter, ["refunded_item"]).report.result, "distinct");
+});

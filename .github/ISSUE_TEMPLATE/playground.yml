@@ -1,0 +1,51 @@
+name: Playground feedback
+description: Tell us what happened when you tried a refund test.
+title: "[Playground] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report will be public. Use invented values only. Leave out customer details, payment references, credentials and private code. No data is copied from the playground.
+  - type: dropdown
+    id: example
+    attributes:
+      label: What did you try?
+      options:
+        - Medusa refund retries
+        - StacksJS fee flags
+        - Stripe Connect fees
+        - A scenario from a test I maintain
+        - Something else
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: What happened?
+      options:
+        - I tried the example
+        - I found a missing check
+        - I changed a test
+        - My existing checks were sufficient
+        - I could not finish
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: observation
+    attributes:
+      label: Which check mattered, or where did you get stuck?
+      description: A sentence is enough. If you changed a public test, you can include a link.
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: Where did you find the playground?
+      options:
+        - README or GitHub profile
+        - Medusa article
+        - StacksJS article
+        - Newsletter
+        - A colleague or community
+        - Somewhere else

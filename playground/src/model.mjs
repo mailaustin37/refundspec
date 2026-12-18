@@ -1,0 +1,75 @@
+export const names = {
+  earlier: "Earlier refund",
+  latest: "Latest refund",
+  count: "Refund count",
+  first_retry_total: "First retry total",
+  second_retry_total: "Second retry total",
+  reverse_transfer: "Reverse transfer",
+  refund_application_fee: "Return fee",
+  method: "Method",
+  route: "Route",
+  charge: "Charge",
+  amount: "Amount",
+};
+export const headings = {
+  earlier: "Earlier",
+  latest: "Latest",
+  count: "Count",
+  first_retry_total: "Retry 1",
+  second_retry_total: "Retry 2",
+};
+export const columns = {
+  medusa: ["earlier", "latest", "count", "first_retry_total", "second_retry_total"],
+  stacksjs: ["charge", "amount", "reverse_transfer", "refund_application_fee"],
+  stripe: ["method", "route", "charge", "amount", "reverse_transfer", "refund_application_fee"],
+};
+export const labels = {
+  platform_covers_refund: "Platform pays",
+  reverse_transfer_keep_fee: "Keep fee",
+  reverse_transfer_return_fee: "Return fee",
+  valid: "Valid",
+  conflict: "Conflict",
+  correct: "Correct",
+  incorrect: "Incorrect",
+};
+export function nameOf(key) {
+  return Object.hasOwn(names, key) ? names[key] : key.replaceAll("_", " ");
+}
+export function display(value) {
+  if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (typeof value === "string") return value;
+  return JSON.stringify(value);
+}
+export function labelOf(value) {
+  return typeof value === "string" && Object.hasOwn(labels, value) ? labels[value] : display(value);
+}
+
+export function toggle(doc, field) {
+  const included = doc.observe.includes(field);
+  if (included && doc.observe.length === 1) return;
+  const from = included ? doc.observe : doc.candidates;
+  const to = included ? doc.candidates : doc.observe;
+  if (!from.includes(field)) return;
+  from.splice(from.indexOf(field), 1);
+  to.push(field);
+}
+
+export function retryOutcome(facts) {
+  const expected = facts.earlier + facts.latest;
+  return facts.first_retry_total === expected && facts.second_retry_total === expected
+    ? "correct"
+    : "incorrect";
+}
+
+export function newRow(rows) {
+  const id = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].find((letter) => !rows.some((c) => c.id === letter));
+  if (!id) return;
+  const facts = { ...rows.at(-1).facts };
+  facts.first_retry_total = facts.second_retry_total = facts.earlier + facts.latest;
+  return { id, outcome: retryOutcome(facts), facts };
+}
+
+export function exampleFromHash(hash) {
+  const name = hash.slice(1);
+  return Object.hasOwn(columns, name) || name === "custom" ? name : "medusa";
+}

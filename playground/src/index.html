@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' 'wasm-unsafe-eval'"
+    />
+    <title>RefundSpec Playground | Test refund assertions in your browser</title>
+    <meta
+      name="description"
+      content="Try real refund test cases from Medusa, StacksJS and Stripe Connect. Find matching observations with different outcomes and export a Python test."
+    />
+    <link rel="canonical" href="https://mailaustin37.github.io/refundspec/" />
+    <meta property="og:title" content="Which refunds look identical to your test?" />
+    <meta
+      property="og:description"
+      content="Try five refund histories in RefundSpec. Change what your test checks and export a standalone regression test."
+    />
+    <link rel="icon" href="./mark.svg" />
+    <link rel="preload" href="./fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./app.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="identity">
+          <img src="./mark.svg" width="34" height="34" alt="" /><strong>RefundSpec</strong
+          ><span class="slash">/</span><span>Playground</span>
+        </div>
+        <nav aria-label="Project">
+          <span id="runtime" role="status">Loading Python</span>
+          <a href="https://github.com/mailaustin37/refundspec" rel="noopener noreferrer" target="_blank"
+            ><span data-icon="github"></span>GitHub<span data-icon="out"></span
+          ></a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="intro">
+        <div>
+          <h1>Which refunds look identical?</h1>
+          <p>Choose what your test checks. Find cases with matching values but different outcomes.</p>
+        </div>
+      </section>
+      <div class="tools">
+        <div class="select-wrap">
+          <span data-icon="layers"></span>
+          <select id="example" aria-label="Choose an example">
+            <option value="medusa">Medusa refund retries</option>
+            <option value="stacksjs">StacksJS fee flags</option>
+            <option value="stripe">Stripe Connect fees</option>
+            <option value="custom">Your own JSON</option></select
+          ><span data-icon="down"></span>
+        </div>
+        <div class="actions">
+          <button id="reset" title="Restore the original example">
+            <span data-icon="reset"></span>Reset
+          </button>
+          <div class="export-wrap">
+            <button id="export" class="primary" aria-expanded="false" aria-controls="downloads" disabled>
+              <span data-icon="download"></span>Export<span data-icon="down"></span>
+            </button>
+            <div id="downloads" hidden>
+              <button id="python"><span data-icon="code"></span>Python test</button>
+              <button id="json"><span data-icon="braces"></span>Cases as JSON</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="desk">
+        <div class="left">
+          <section class="sheet" aria-labelledby="histories">
+            <div class="headrow">
+              <h2 id="histories">Refund histories</h2>
+              <div class="modes" role="group" aria-label="Case editor">
+                <button id="tableMode" aria-pressed="true"><span data-icon="table"></span>Table</button>
+                <button id="jsonMode" aria-pressed="false"><span data-icon="braces"></span>JSON</button>
+              </div>
+            </div>
+            <div id="tableView">
+              <p class="hint" id="hint">
+                Tick a column to include it in the test. Edit the amounts to try another refund.
+              </p>
+              <div class="table-scroll" id="grid"></div>
+              <div class="sheetfoot">
+                <button id="add"><span data-icon="plus"></span>Add case</button><span id="units"></span>
+              </div>
+            </div>
+            <div id="jsonView" hidden>
+              <label class="hint" for="editor"
+                >Paste a RefundSpec document with invented data. Changes run as you type.</label
+              >
+              <textarea
+                id="editor"
+                aria-label="RefundSpec JSON"
+                spellcheck="false"
+                autocapitalize="off"
+                autocomplete="off"
+              ></textarea>
+              <div class="sheetfoot">
+                <button id="copyToCustom" title="Copy this example to your own JSON workspace">
+                  <span data-icon="code"></span>Edit a copy</button
+                ><span>Version 1 JSON</span>
+              </div>
+            </div>
+          </section>
+          <section class="guide">
+            <span data-icon="book"></span>
+            <div>
+              <h3 id="guideTitle">About this example</h3>
+              <p id="guideText"></p>
+              <a id="article" target="_blank" rel="noopener noreferrer"></a>
+            </div>
+          </section>
+        </div>
+        <aside aria-label="Live analysis">
+          <div id="analysis" class="sheet" aria-busy="true">
+            <h2>Checking the cases…</h2>
+            <p>Loading Python in your browser. The first visit downloads about 14 MB of files.</p>
+          </div>
+          <div class="pilot">
+            <h3>Would this catch a mistake in your test?</h3>
+            <p id="invitation">Try two invented cases from a payment flow you maintain.</p>
+            <button id="tryOwn">Try your own cases<span data-icon="arrow"></span></button>
+            <a
+              id="feedback"
+              href="https://github.com/mailaustin37/refundspec/issues/new?template=playground.yml"
+              rel="noopener noreferrer"
+              target="_blank"
+              >Give feedback on GitHub<span data-icon="out"></span
+            ></a>
+            <small>Feedback is public. No inputs are copied.</small>
+          </div>
+          <p id="announce" class="sr-only" role="status"></p>
+        </aside>
+      </div>
+      <footer>
+        <span><span data-icon="shield"></span>Use invented data. Cases stay in this tab.</span>
+        <a href="./notices/README.txt">Licences</a>
+        <a
+          href="https://github.com/mailaustin37/refundspec/issues/1"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Join the pilot discussion<span data-icon="out"></span
+        ></a>
+      </footer>
+      <noscript>Enable JavaScript to run RefundSpec in this browser.</noscript>
+    </main>
+  </body>
+</html>

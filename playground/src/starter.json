@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "kind": "cases",
+  "observe": ["amount"],
+  "candidates": ["refunded_item"],
+  "cases": [
+    {
+      "id": "A",
+      "outcome": "intended_item",
+      "facts": {"amount": 11, "refunded_item": "shirt"}
+    },
+    {
+      "id": "B",
+      "outcome": "wrong_item",
+      "facts": {"amount": 11, "refunded_item": "hat"}
+    }
+  ]
+}
