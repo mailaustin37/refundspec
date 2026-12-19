@@ -61,4 +61,4 @@ assert [(r.payment_reference, r.currency, r.amount) for r in requests] == [
 
 That comparison catches an extra request, a wrong destination and a wrong amount. For retries involving several failed payments, a total and a set of references can still hide swapped amounts. Keep each amount paired with its payment reference.
 
-When you test a partial refund, what does your test record about the payment that received it?
+Would case C fail in a test you maintain? [Tell me which check would catch it, or what you would change](https://github.com/mailaustin37/refundspec/issues/new?template=playground.yml). A sentence is enough. If you got stuck, tell me where. Replies are public, so please use invented examples and leave out customer data, real payment references and private code.
