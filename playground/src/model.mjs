@@ -10,6 +10,9 @@ export const names = {
   route: "Route",
   charge: "Charge",
   amount: "Amount",
+  total_cents: "Total",
+  request_count: "Requests",
+  payment_refs: "Cards",
 };
 export const headings = {
   earlier: "Earlier",
@@ -20,6 +23,7 @@ export const headings = {
 };
 export const columns = {
   medusa: ["earlier", "latest", "count", "first_retry_total", "second_retry_total"],
+  adyen: ["total_cents", "request_count", "payment_refs"],
   stacksjs: ["charge", "amount", "reverse_transfer", "refund_application_fee"],
   stripe: ["method", "route", "charge", "amount", "reverse_transfer", "refund_application_fee"],
 };
@@ -27,6 +31,8 @@ export const labels = {
   platform_covers_refund: "Platform pays",
   reverse_transfer_keep_fee: "Keep fee",
   reverse_transfer_return_fee: "Return fee",
+  accept: "Accept",
+  reject: "Reject",
   valid: "Valid",
   conflict: "Conflict",
   correct: "Correct",
@@ -40,6 +46,13 @@ export function display(value) {
   if (typeof value === "string") return value;
   return JSON.stringify(value);
 }
+// Keep the exported amounts in cents and the original payment references intact.
+export function adyenValue(field, value) {
+  if (field === "total_cents") return "€" + (value / 100).toFixed(2);
+  if (field === "payment_refs") return value.map((ref) => ref.replace(/^payment/, "")).join(" + ");
+  return display(value);
+}
+
 export function labelOf(value) {
   return typeof value === "string" && Object.hasOwn(labels, value) ? labels[value] : display(value);
 }

@@ -897,9 +897,11 @@ footer a {
   .sheetfoot span {
     font-size: 11px;
   }
+  .adyen,
   .medusa {
     min-width: 0;
   }
+  .adyen .fixed,
   .medusa td input,
   .medusa .fixed {
     font-size: 13px;
@@ -908,6 +910,7 @@ footer a {
     width: 98%;
     padding: 0;
   }
+  .adyen th:first-child,
   .medusa th:first-child {
     width: 11%;
   }
@@ -917,15 +920,22 @@ footer a {
   .medusa th:last-child {
     width: 8%;
   }
+  .adyen thead th,
   .medusa thead th {
     font-size: clamp(9px, 2.5vw, 12px);
     height: 57px;
     padding-bottom: 8px;
   }
+  .adyen thead th {
+    font-size: clamp(10px, 3vw, 12px);
+  }
+  .adyen th,
+  .adyen td,
   .medusa th,
   .medusa td {
     height: 43px;
   }
+  .adyen .chip,
   .medusa .chip {
     font-size: 12px;
     min-width: 22px;

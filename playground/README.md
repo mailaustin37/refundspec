@@ -1,6 +1,6 @@
 # RefundSpec Playground
 
-Use the browser to check what a refund test can distinguish. Start with [Medusa retries](https://mailaustin37.github.io/refundspec/#medusa), [StacksJS fee flags](https://mailaustin37.github.io/refundspec/#stacksjs) or [Stripe Connect fees](https://mailaustin37.github.io/refundspec/#stripe).
+Use the browser to check what a refund test can distinguish. Start with [Adyen split refunds](https://mailaustin37.github.io/refundspec/#adyen), [Medusa retries](https://mailaustin37.github.io/refundspec/#medusa), [StacksJS fee flags](https://mailaustin37.github.io/refundspec/#stacksjs) or [Stripe Connect fees](https://mailaustin37.github.io/refundspec/#stripe).
 
 Click a pair to highlight the matching rows. Add one suggested field, then check what still looks identical. When you see no conflicts, the chosen fields separate the different outcomes in this sample. The incorrect cases still need attention.
 

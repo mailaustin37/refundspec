@@ -22,6 +22,7 @@ test("browser fixtures and Python sources match RefundSpec", () => {
     assert.equal(content, readFileSync("../refundspec/" + file, "utf8"));
   for (const [sample, path] of [
     ["medusa", "medusa/retries.json"],
+    ["adyen", "adyen/retry-cases.json"],
     ["stripe", "stripe-connect/cases.json"],
   ]) {
     assert.deepEqual(samples[sample], JSON.parse(readFileSync("../examples/" + path, "utf8")));
@@ -88,12 +89,32 @@ test("comparisons retain exact integers and distinguish strings from numbers", (
   const other = json.replace("9007199254740993", '"9007199254740992"');
   assert.deepEqual(run(other).contrasts[0].values, ["9007199254740992", '"9007199254740992"']);
 });
-import { exampleFromHash } from "../dist/model.mjs";
+import { adyenValue, exampleFromHash } from "../dist/model.mjs";
 test("article links open the matching fixtures without accepting arbitrary inputs", () => {
-  for (const name of ["stacksjs", "medusa", "stripe", "custom"])
+  for (const name of ["stacksjs", "medusa", "stripe", "adyen", "custom"])
     assert.equal(exampleFromHash("#" + name), name);
   for (const hash of ["", "#bogus", "#constructor", "#__proto__", "#medusa?amount=5"])
     assert.equal(exampleFromHash(hash), "medusa");
+});
+test("Adyen shows euros and cards while keeping the original observations in exports", () => {
+  const { adyen } = samples;
+  assert.equal(adyenValue("total_cents", 2500), "€25.00");
+  assert.equal(adyenValue("payment_refs", ["paymentA", "paymentB"]), "A + B");
+  assert.equal(adyenValue("request_count", 2), "2");
+  for (const [fields, expected] of [
+    [[], "AB"],
+    [["request_count"], "AC"],
+    [["payment_refs"], "AD"],
+    [["request_count", "payment_refs", "total_cents"], "AE"],
+    [["request_count", "payment_refs"], null],
+  ]) {
+    const result = fromTable(adyen, fields);
+    assert.deepEqual(JSON.parse(result.raw).cases, adyen.cases);
+    assert.deepEqual(result.report.witnesses.map(([a, b]) => a.id + b.id), expected ? [expected] : []);
+    const test = spawnSync("python3", ["-I", "-"], { input: result.test, encoding: "utf8" });
+    assert.equal(test.status, expected ? 1 : 0, test.stderr);
+    assert.match(test.stderr, expected ? /look identical/ : /OK/);
+  }
 });
 test("StacksJS opens on C and D and supports the alternative fee-only exercise", () => {
   const { stacksjs } = samples;

@@ -5,11 +5,12 @@ import {
   nameOf,
   labelOf,
   display,
+  adyenValue,
   newRow,
   retryOutcome,
   toggle,
   exampleFromHash,
-} from "./model.mjs";
+} from "./model.mjs?v=3";
 import { icon } from "./icons.mjs";
 
 const $ = (id) => document.getElementById(id);
@@ -112,7 +113,7 @@ function errorPanel(msg) {
 }
 function outcome(c) {
   if (current === "stripe") return '<span class="policy">' + escape(labelOf(c.outcome)) + "</span>";
-  const ok = c.outcome === "correct" || c.outcome === "valid";
+  const ok = c.outcome === "correct" || c.outcome === "valid" || c.outcome === "accept";
   return (
     '<span class="outcome ' +
     (ok ? "good" : "bad") +
@@ -122,6 +123,25 @@ function outcome(c) {
     "</span>"
   );
 }
+
+const tableHelp = {
+  medusa: [
+    "Tick the columns your test checks. Edit an amount to try a different case.",
+    "Amounts in whole units · Two successful refunds per case",
+  ],
+  adyen: [
+    "Only card B is owed €25. Can your test pick out the single request that sends it all to B?",
+    "Each card is listed once · JSON amounts are in cents",
+  ],
+  stacksjs: [
+    "C and D both skip reversal. Tick Return fee to see which request breaks the rule.",
+    "Four helper requests · Amounts in pence",
+  ],
+  stripe: [
+    "Tick the fields your test checks. Each request refunds £25 of the same £100 charge.",
+    "Recorded requests · Amounts in pence",
+  ],
+};
 
 function grid() {
   if (mode !== "table") return;
@@ -143,7 +163,7 @@ function grid() {
           const v = c.facts[k];
           const content =
             recorded || k === "count"
-              ? '<span class="fixed">' + escape(display(v)) + "</span>"
+              ? '<span class="fixed">' + escape(current === "adyen" ? adyenValue(k, v) : display(v)) + "</span>"
               : `<input aria-label="Case ${id}, ${nameOf(k)}" data-key="${k}" inputmode="numeric" value="${v}" autocomplete="off" maxlength="9">`;
           return `<td class="${checked(k) ? "on" : ""}">${content}</td>`;
         })
@@ -155,18 +175,7 @@ function grid() {
     `<table class="${current}"><thead><tr><th scope="col">Case</th>${th}<th scope="col">Outcome</th>${recorded ? "" : '<th scope="col" aria-label="Remove"></th>'}</tr></thead><tbody>${rows}</tbody></table>`;
   $("add").hidden = recorded;
   $("add").disabled = d.cases.length >= 26;
-  $("hint").textContent =
-    current === "stacksjs"
-      ? "C and D both skip reversal. Tick Return fee to see which request breaks the rule."
-      : recorded
-        ? "Tick the fields your test checks. Each request refunds £25 of the same £100 charge."
-        : "Tick the columns your test checks. Edit an amount to try a different case.";
-  $("units").textContent =
-    current === "stacksjs"
-      ? "Four helper requests · Amounts in pence"
-      : recorded
-        ? "Recorded requests · Amounts in pence"
-        : "Amounts in whole units · Two successful refunds per case";
+  [$("hint").textContent, $("units").textContent] = tableHelp[current];
 }
 function showMode(next) {
   mode = next;
@@ -190,6 +199,12 @@ function showMode(next) {
   queue();
 }
 const guide = {
+  adyen: [
+    "Why does card A get €8.33?",
+    "Card A already received its refund. In case B, a local simulation splits the outstanding €25 again, allocating €8.33 to A and €16.67 to B. Both cases A and B total €25. Only case A sends it all to B in one request.",
+    "Read the Adyen investigation",
+    "/blob/main/articles/adyen-refunds.md",
+  ],
   medusa: [
     "How the totals work",
     "Each retry should show the earlier refund plus the latest refund, counted once. Both totals must match that sum for a correct result. In the original example, A to D come from Medusa runs. E is a deliberate local change.",
@@ -234,6 +249,7 @@ function choose(next) {
   $("article").innerHTML = name + icon("out");
   $("histories").textContent = {
     medusa: "Refund histories",
+    adyen: "Split refund retries",
     stacksjs: "Refund requests",
     stripe: "Refund requests",
     custom: "Your cases",
@@ -337,7 +353,10 @@ $("editor").oninput = () => {
 };
 
 function comparison(a, b, contrast) {
-  const { key, values } = contrast;
+  const { key } = contrast;
+  const values = current === "adyen" && key
+    ? [a, b].map((row) => adyenValue(key, row.facts[key]))
+    : contrast.values;
   const first = escape(caseId(a.id)),
     second = escape(caseId(b.id));
   const gap = key ? nameOf(key) : "No separating field";
@@ -353,7 +372,7 @@ function drawAnalysis(r) {
   const title = n ? (n === 1 ? "1 conflict" : n + " conflicts") : "No conflicts";
   const set = r.minimum_additions[0] || [];
   const detail = n
-    ? current === "medusa" || current === "stacksjs"
+    ? current === "medusa" || current === "stacksjs" || current === "adyen"
       ? "Different outcomes look identical to your test."
       : "One example pair from each group of matching values with different outcomes."
     : "Your checks distinguish the different outcomes in this sample.";
@@ -399,7 +418,7 @@ function drawAnalysis(r) {
     const [a, b] = r.witnesses[i];
     const [first, second] =
       current === "custom" ? active.contrasts[i].labels : [labelOf(a.outcome), labelOf(b.outcome)];
-    const text =
+    let text =
       caseId(a.id) +
       " (" +
       first +
@@ -410,6 +429,15 @@ function drawAnalysis(r) {
       ") match on " +
       r.observed.map(nameOf).join(", ") +
       ".";
+    if (current === "adyen") {
+      const reason = {
+        B: "Case B splits €25 across both cards.",
+        C: "Case C sends the whole €25 to card A.",
+        D: "Case D sends two requests of €12.50 to card B.",
+        E: "Case E sends only €20 to card B.",
+      };
+      text += " " + reason[b.id];
+    }
     el.title = text;
     el.onmouseenter = () => select(i);
     el.onmouseleave = () => select(selected);
@@ -477,7 +505,7 @@ async function asset(url) {
 }
 try {
   [samples, starter] = await Promise.all([
-    retryOnce(async () => (await asset("./examples.json")).json()),
+    retryOnce(async () => (await asset("./examples.json?v=3")).json()),
     retryOnce(async () => (await asset("./starter.json")).text()),
   ]);
   docs = structuredClone(samples);

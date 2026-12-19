@@ -11,7 +11,7 @@
     <title>RefundSpec Playground | Test refund assertions in your browser</title>
     <meta
       name="description"
-      content="Try real refund test cases from Medusa, StacksJS and Stripe Connect. Find matching observations with different outcomes and export a Python test."
+      content="Try refund examples for Adyen, Medusa, StacksJS and Stripe Connect. Find matching observations with different outcomes and export a Python test."
     />
     <link rel="canonical" href="https://mailaustin37.github.io/refundspec/" />
     <meta property="og:title" content="Which refunds look identical to your test?" />
@@ -21,8 +21,8 @@
     />
     <link rel="icon" href="./mark.svg" />
     <link rel="preload" href="./fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="./style.css" />
-    <script type="module" src="./app.mjs?v=2"></script>
+    <link rel="stylesheet" href="./style.css?v=3" />
+    <script type="module" src="./app.mjs?v=3"></script>
   </head>
   <body>
     <header>
@@ -51,6 +51,7 @@
           <span data-icon="layers"></span>
           <select id="example" aria-label="Choose an example">
             <option value="medusa">Medusa refund retries</option>
+            <option value="adyen">Adyen split refunds</option>
             <option value="stacksjs">StacksJS fee flags</option>
             <option value="stripe">Stripe Connect fees</option>
             <option value="custom">Your own JSON</option></select

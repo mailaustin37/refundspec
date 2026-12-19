@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "kind": "cases",
+  "observe": [
+    "total_cents"
+  ],
+  "candidates": [
+    "request_count",
+    "payment_refs"
+  ],
+  "cases": [
+    {
+      "id": "A",
+      "outcome": "accept",
+      "facts": {
+        "total_cents": 2500,
+        "request_count": 1,
+        "payment_refs": [
+          "paymentB"
+        ]
+      }
+    },
+    {
+      "id": "B",
+      "outcome": "reject",
+      "facts": {
+        "total_cents": 2500,
+        "request_count": 2,
+        "payment_refs": [
+          "paymentA",
+          "paymentB"
+        ]
+      }
+    },
+    {
+      "id": "C",
+      "outcome": "reject",
+      "facts": {
+        "total_cents": 2500,
+        "request_count": 1,
+        "payment_refs": [
+          "paymentA"
+        ]
+      }
+    },
+    {
+      "id": "D",
+      "outcome": "reject",
+      "facts": {
+        "total_cents": 2500,
+        "request_count": 2,
+        "payment_refs": [
+          "paymentB"
+        ]
+      }
+    },
+    {
+      "id": "E",
+      "outcome": "reject",
+      "facts": {
+        "total_cents": 2000,
+        "request_count": 1,
+        "payment_refs": [
+          "paymentB"
+        ]
+      }
+    }
+  ]
+}

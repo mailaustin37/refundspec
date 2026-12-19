@@ -10,6 +10,7 @@ RefundSpec checks whether the fields in a test can distinguish different expecte
 
 | What would your test miss? | Try it in the playground |
 | --- | --- |
+| The right total sent to the wrong card | [Adyen split refunds](https://mailaustin37.github.io/refundspec/#adyen) |
 | A stale total after a successful refund | [Medusa refund retries](https://mailaustin37.github.io/refundspec/#medusa) |
 | A platform fee returned by mistake | [StacksJS fee flags](https://mailaustin37.github.io/refundspec/#stacksjs) |
 | A change in who covers the refund | [Stripe Connect fees](https://mailaustin37.github.io/refundspec/#stripe) |
@@ -17,6 +18,16 @@ RefundSpec checks whether the fields in a test can distinguish different expecte
 [Try two cases from a test you maintain](https://mailaustin37.github.io/refundspec/#custom). Use invented values. The playground runs in your browser and keeps your inputs in the tab. The Python command-line tool works offline with no runtime dependencies. Both are development previews.
 
 [Which assertion did you change or keep?](https://github.com/mailaustin37/refundspec/issues/new?template=playground.yml) A short public report helps me improve the examples. You can also [join the £25 marketplace pilot](https://github.com/mailaustin37/refundspec/issues/1).
+
+## [How a €25 refund test can miss €8.33 going to the wrong card](articles/adyen-refunds.md)
+
+Only card B is still owed €25. In a local simulation, recalculating the split allocated €8.33 to card A. [Try the five Adyen cases](https://mailaustin37.github.io/refundspec/#adyen). Tick **Requests**, then **Cards**, and see which mistakes each check catches.
+
+To check [the same cases](examples/adyen/retry-cases.json) from the project root with Python 3.9 or later, run the following command.
+
+```sh
+python3 -m refundspec examples/adyen/retry-cases.json --add request_count --add payment_refs
+```
 
 ## [When two successful refunds add up to the wrong total](articles/medusa-refunds.md)
 

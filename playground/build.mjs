@@ -38,6 +38,7 @@ await copyFile(repo + "LICENSE", "dist/engine/LICENSE.txt");
 const examples = {};
 for (const [key, path] of [
   ["medusa", "medusa/retries.json"],
+  ["adyen", "adyen/retry-cases.json"],
   ["stripe", "stripe-connect/cases.json"],
 ]) {
   examples[key] = JSON.parse(await readFile(repo + "examples/" + path, "utf8"));

@@ -11,6 +11,7 @@ body:
     attributes:
       label: What did you try?
       options:
+        - Adyen split refunds
         - Medusa refund retries
         - StacksJS fee flags
         - Stripe Connect fees
@@ -44,6 +45,7 @@ body:
       label: Where did you find the playground?
       options:
         - README or GitHub profile
+        - Adyen article
         - Medusa article
         - StacksJS article
         - Newsletter
