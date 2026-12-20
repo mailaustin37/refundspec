@@ -1,6 +1,8 @@
 # RefundSpec Playground
 
-Use the browser to check what a refund test can distinguish. Start with [Adyen split refunds](https://mailaustin37.github.io/refundspec/#adyen), [Medusa retries](https://mailaustin37.github.io/refundspec/#medusa), [StacksJS fee flags](https://mailaustin37.github.io/refundspec/#stacksjs) or [Stripe Connect fees](https://mailaustin37.github.io/refundspec/#stripe).
+Use the browser to check what a refund test can distinguish. Start with [PrestaShop refunds](https://mailaustin37.github.io/refundspec/#prestashop), [Adyen split refunds](https://mailaustin37.github.io/refundspec/#adyen), [Medusa retries](https://mailaustin37.github.io/refundspec/#medusa), [StacksJS fee flags](https://mailaustin37.github.io/refundspec/#stacksjs) or [Stripe Connect fees](https://mailaustin37.github.io/refundspec/#stripe).
+
+In the [PrestaShop example](../articles/prestashop-refunds.md), tick **Edited** and switch between the two rules. The selected checks stay the same. **Expected** shows what the rule calls for when the quantity returns to three. The JSON and Python downloads use the selected rule, with amounts in cents.
 
 Click a pair to highlight the matching rows. Add one suggested field, then check what still looks identical. When you see no conflicts, the chosen fields separate the different outcomes in this sample. The incorrect cases still need attention.
 

@@ -364,6 +364,54 @@ aside {
 .table-scroll {
   overflow-x: auto;
 }
+#refundRule {
+  margin: 0 24px 20px;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+#refundRule legend {
+  margin-bottom: 7px;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+#refundRule div {
+  display: flex;
+  gap: 8px;
+}
+#refundRule label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  color: var(--quiet);
+  font-size: 14px;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+}
+#refundRule input {
+  accent-color: var(--purple);
+  margin: 0;
+}
+#refundRule label:has(:checked) {
+  background: var(--tint);
+  border-color: #b7acf5;
+  color: var(--violet);
+}
+.prestashop .out {
+  font-weight: 600;
+  color: var(--ink);
+  border-left: 1px solid var(--line);
+}
+.prestashop th:nth-child(3) {
+  width: 21%;
+}
+.prestashop th:nth-child(4) {
+  width: 14%;
+}
 table {
   width: 100%;
   border-spacing: 0;
@@ -747,6 +795,7 @@ footer a {
   .headrow {
     padding: 17px 18px 0;
   }
+  #refundRule,
   .hint {
     margin-inline: 18px;
   }
@@ -889,6 +938,35 @@ footer a {
   .hint {
     font-size: 13px;
     margin: 8px 13px 12px;
+  }
+  #refundRule {
+    margin: 0 13px 14px;
+  }
+  #refundRule label {
+    flex: 1;
+    font-size: 13px;
+    line-height: 1.25;
+    padding: 9px;
+  }
+  .prestashop {
+    min-width: 0;
+  }
+  .prestashop thead th {
+    font-size: clamp(10px, 2.9vw, 13px);
+    height: 60px;
+    padding-bottom: 8px;
+  }
+  .prestashop .fixed {
+    font-size: clamp(11px, 3vw, 14px);
+  }
+  .prestashop .chip {
+    font-size: 12px;
+    min-width: 21px;
+    min-height: 22px;
+  }
+  .prestashop td,
+  .prestashop tbody th {
+    height: 43px;
   }
   .sheetfoot {
     padding: 12px 13px;

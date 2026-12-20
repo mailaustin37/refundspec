@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "kind": "cases",
+  "observe": [
+    "now",
+    "suggested"
+  ],
+  "candidates": [
+    "edited",
+    "typed"
+  ],
+  "cases": [
+    {
+      "id": "A",
+      "outcome": 3000,
+      "facts": {
+        "now": 2000,
+        "suggested": 2000,
+        "edited": false,
+        "typed": null
+      }
+    },
+    {
+      "id": "B",
+      "outcome": 2500,
+      "facts": {
+        "now": 2000,
+        "suggested": 2000,
+        "edited": true,
+        "typed": 2500
+      }
+    },
+    {
+      "id": "C",
+      "outcome": 2001,
+      "facts": {
+        "now": 2000,
+        "suggested": 2000,
+        "edited": true,
+        "typed": 2001
+      }
+    },
+    {
+      "id": "D",
+      "outcome": 2000,
+      "facts": {
+        "now": 2000,
+        "suggested": 3000,
+        "edited": true,
+        "typed": 2000
+      }
+    },
+    {
+      "id": "E",
+      "outcome": 1999,
+      "facts": {
+        "now": 1999,
+        "suggested": 3000,
+        "edited": true,
+        "typed": 1999
+      }
+    }
+  ]
+}

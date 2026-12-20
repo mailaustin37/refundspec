@@ -38,6 +38,8 @@ await copyFile(repo + "LICENSE", "dist/engine/LICENSE.txt");
 const examples = {};
 for (const [key, path] of [
   ["medusa", "medusa/retries.json"],
+  ["prestashop", "prestashop/keep.json"],
+  ["prestashopRestore", "prestashop/restore.json"],
   ["adyen", "adyen/retry-cases.json"],
   ["stripe", "stripe-connect/cases.json"],
 ]) {

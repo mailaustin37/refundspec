@@ -10,6 +10,7 @@ RefundSpec checks whether the fields in a test can distinguish different expecte
 
 | What would your test miss? | Try it in the playground |
 | --- | --- |
+| A capped refund that jumps back to €30 | [PrestaShop refunds](https://mailaustin37.github.io/refundspec/#prestashop) |
 | The right total sent to the wrong card | [Adyen split refunds](https://mailaustin37.github.io/refundspec/#adyen) |
 | A stale total after a successful refund | [Medusa refund retries](https://mailaustin37.github.io/refundspec/#medusa) |
 | A platform fee returned by mistake | [StacksJS fee flags](https://mailaustin37.github.io/refundspec/#stacksjs) |
@@ -18,6 +19,20 @@ RefundSpec checks whether the fields in a test can distinguish different expecte
 [Try two cases from a test you maintain](https://mailaustin37.github.io/refundspec/#custom). Use invented values. The playground runs in your browser and keeps your inputs in the tab. The Python command-line tool works offline with no runtime dependencies. Both are development previews.
 
 [Which assertion did you change or keep?](https://github.com/mailaustin37/refundspec/issues/new?template=playground.yml) A short public report helps me improve the examples. You can also [join the £25 marketplace pilot](https://github.com/mailaustin37/refundspec/issues/1).
+
+## [Why €20.01 became €30 in a PrestaShop refund test](articles/prestashop-refunds.md)
+
+Three items cost €10 each. A merchant enters €25, reduces the quantity to two and puts it back to three. Should the refund stay at €20 or return to €25?
+
+[Try the five PrestaShop cases](https://mailaustin37.github.io/refundspec/#prestashop). Tick **Edited**. Switch to **Restore original entry** and compare B with C. Tick **Typed** to see why remembering the original entry matters.
+
+To compare [keeping the capped amount](examples/prestashop/keep.json) with [restoring the original entry](examples/prestashop/restore.json) offline, run these commands from the project root. The middle command intentionally reports a conflict and exits with code 1.
+
+```sh
+python3 -m refundspec examples/prestashop/keep.json --add edited
+python3 -m refundspec examples/prestashop/restore.json --add edited
+python3 -m refundspec examples/prestashop/restore.json --add edited --add typed
+```
 
 ## [How a €25 refund test can miss €8.33 going to the wrong card](articles/adyen-refunds.md)
 

@@ -22,6 +22,8 @@ test("browser fixtures and Python sources match RefundSpec", () => {
     assert.equal(content, readFileSync("../refundspec/" + file, "utf8"));
   for (const [sample, path] of [
     ["medusa", "medusa/retries.json"],
+    ["prestashop", "prestashop/keep.json"],
+    ["prestashopRestore", "prestashop/restore.json"],
     ["adyen", "adyen/retry-cases.json"],
     ["stripe", "stripe-connect/cases.json"],
   ]) {
@@ -89,12 +91,33 @@ test("comparisons retain exact integers and distinguish strings from numbers", (
   const other = json.replace("9007199254740993", '"9007199254740992"');
   assert.deepEqual(run(other).contrasts[0].values, ["9007199254740992", '"9007199254740992"']);
 });
-import { adyenValue, exampleFromHash } from "../dist/model.mjs";
+import { adyenValue, caseValue, exampleFromHash } from "../dist/model.mjs";
 test("article links open the matching fixtures without accepting arbitrary inputs", () => {
-  for (const name of ["stacksjs", "medusa", "stripe", "adyen", "custom"])
+  for (const name of ["stacksjs", "medusa", "stripe", "adyen", "prestashop", "custom"])
     assert.equal(exampleFromHash("#" + name), name);
-  for (const hash of ["", "#bogus", "#constructor", "#__proto__", "#medusa?amount=5"])
+  for (const hash of ["", "#bogus", "#constructor", "#__proto__", "#medusa?amount=5", "#prestashopRestore"])
     assert.equal(exampleFromHash(hash), "medusa");
+});
+test("PrestaShop compares the same five cases under two rules and exports the selected outcomes", () => {
+  const { prestashop: keep, prestashopRestore: restore } = samples;
+  assert.equal(caseValue("prestashop", "typed", null), "Auto");
+  assert.equal(caseValue("prestashop", "edited", false), "No");
+  assert.equal(caseValue("prestashop", "typed", 2001), "€20.01");
+  assert.equal(caseValue("prestashop", "outcome", 2000), "€20.00");
+  assert.deepEqual(keep.cases.map((c) => c.facts), restore.cases.map((c) => c.facts));
+  for (const [sample, fields, pair] of [
+    [keep, [], "AB"],
+    [keep, ["edited"], null],
+    [restore, ["edited"], "BC"],
+    [restore, ["edited", "typed"], null],
+  ]) {
+    const result = fromTable(sample, fields);
+    assert.deepEqual(JSON.parse(result.raw).cases, sample.cases);
+    assert.deepEqual(result.report.witnesses.map(([a, b]) => a.id + b.id), pair ? [pair] : []);
+    const test = spawnSync("python3", ["-I", "-"], { input: result.test, encoding: "utf8" });
+    assert.equal(test.status, pair ? 1 : 0, test.stderr);
+    assert.match(test.stderr, pair ? /look identical/ : /OK/);
+  }
 });
 test("Adyen shows euros and cards while keeping the original observations in exports", () => {
   const { adyen } = samples;

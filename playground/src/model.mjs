@@ -13,6 +13,10 @@ export const names = {
   total_cents: "Total",
   request_count: "Requests",
   payment_refs: "Cards",
+  now: "At two",
+  suggested: "Suggestion",
+  edited: "Edited",
+  typed: "Typed",
 };
 export const headings = {
   earlier: "Earlier",
@@ -24,6 +28,7 @@ export const headings = {
 export const columns = {
   medusa: ["earlier", "latest", "count", "first_retry_total", "second_retry_total"],
   adyen: ["total_cents", "request_count", "payment_refs"],
+  prestashop: ["now", "suggested", "edited", "typed"],
   stacksjs: ["charge", "amount", "reverse_transfer", "refund_application_fee"],
   stripe: ["method", "route", "charge", "amount", "reverse_transfer", "refund_application_fee"],
 };
@@ -50,6 +55,15 @@ export function display(value) {
 export function adyenValue(field, value) {
   if (field === "total_cents") return "€" + (value / 100).toFixed(2);
   if (field === "payment_refs") return value.map((ref) => ref.replace(/^payment/, "")).join(" + ");
+  return display(value);
+}
+
+export function caseValue(example, key, value) {
+  if (example === "adyen") return adyenValue(key, value);
+  if (example === "prestashop") {
+    if (value === null) return "Auto";
+    if (typeof value === "number") return "€" + (value / 100).toFixed(2);
+  }
   return display(value);
 }
 

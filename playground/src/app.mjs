@@ -4,13 +4,12 @@ import {
   headings,
   nameOf,
   labelOf,
-  display,
-  adyenValue,
+  caseValue,
   newRow,
   retryOutcome,
   toggle,
   exampleFromHash,
-} from "./model.mjs?v=3";
+} from "./model.mjs?v=4";
 import { icon } from "./icons.mjs";
 
 const $ = (id) => document.getElementById(id);
@@ -111,7 +110,11 @@ function errorPanel(msg) {
   $("announce").textContent = msg;
   $("export").disabled = true;
 }
+const expected = (c) =>
+  current === "prestashop" ? caseValue(current, "outcome", c.outcome) : labelOf(c.outcome);
+
 function outcome(c) {
+  if (current === "prestashop") return '<span class="fixed">' + escape(expected(c)) + "</span>";
   if (current === "stripe") return '<span class="policy">' + escape(labelOf(c.outcome)) + "</span>";
   const ok = c.outcome === "correct" || c.outcome === "valid" || c.outcome === "accept";
   return (
@@ -125,6 +128,10 @@ function outcome(c) {
 }
 
 const tableHelp = {
+  prestashop: [
+    "Start with three €10 items. Reduce the quantity to two. Which fields tell you what to refund when it goes back up?",
+    "Expected shows the refund at three items under your rule. JSON amounts are in cents.",
+  ],
   medusa: [
     "Tick the columns your test checks. Edit an amount to try a different case.",
     "Amounts in whole units · Two successful refunds per case",
@@ -163,7 +170,7 @@ function grid() {
           const v = c.facts[k];
           const content =
             recorded || k === "count"
-              ? '<span class="fixed">' + escape(current === "adyen" ? adyenValue(k, v) : display(v)) + "</span>"
+              ? '<span class="fixed">' + escape(caseValue(current, k, v)) + "</span>"
               : `<input aria-label="Case ${id}, ${nameOf(k)}" data-key="${k}" inputmode="numeric" value="${v}" autocomplete="off" maxlength="9">`;
           return `<td class="${checked(k) ? "on" : ""}">${content}</td>`;
         })
@@ -171,8 +178,9 @@ function grid() {
       return `<tr data-id="${c.id}"><th scope="row"><span class="chip" title="${c.id}">${id}</span></th>${cells}<td class="out">${outcome(c)}</td>${recorded ? "" : `<td><button class="remove" aria-label="Remove case ${id}" title="Remove case ${id}" ${d.cases.length === 2 ? "disabled" : ""}>${icon("cross")}</button></td>`}</tr>`;
     })
     .join("");
+  const resultHeading = current === "prestashop" ? "Expected" : "Outcome";
   $("grid").innerHTML =
-    `<table class="${current}"><thead><tr><th scope="col">Case</th>${th}<th scope="col">Outcome</th>${recorded ? "" : '<th scope="col" aria-label="Remove"></th>'}</tr></thead><tbody>${rows}</tbody></table>`;
+    `<table class="${current}"><thead><tr><th scope="col">Case</th>${th}<th scope="col">${resultHeading}</th>${recorded ? "" : '<th scope="col" aria-label="Remove"></th>'}</tr></thead><tbody>${rows}</tbody></table>`;
   $("add").hidden = recorded;
   $("add").disabled = d.cases.length >= 26;
   [$("hint").textContent, $("units").textContent] = tableHelp[current];
@@ -199,6 +207,12 @@ function showMode(next) {
   queue();
 }
 const guide = {
+  prestashop: [
+    "Why did €20.01 become €30?",
+    "In C the form capped €20.01 at €20 and remembered it as a suggestion. In D the €20 entry needed no cap. Back at three items the proposed code showed €30 in C and €20 in D. Tick Edited, then try both rules. What else would you need to restore the original entry?",
+    "Read the PrestaShop investigation",
+    "/blob/main/articles/prestashop-refunds.md",
+  ],
   adyen: [
     "Why does card A get €8.33?",
     "Card A already received its refund. In case B, a local simulation splits the outstanding €25 again, allocating €8.33 to A and €16.67 to B. Both cases A and B total €25. Only case A sends it all to B in one request.",
@@ -236,6 +250,7 @@ function choose(next) {
     history.replaceState(null, "", "#" + current);
   }
   $("tryOwn").hidden = current === "custom";
+  $("refundRule").hidden = current !== "prestashop";
   $("invitation").textContent =
     current === "custom"
       ? "Which check did you add, keep or find difficult to use? A sentence is enough."
@@ -248,6 +263,7 @@ function choose(next) {
   $("article").href = repo + href;
   $("article").innerHTML = name + icon("out");
   $("histories").textContent = {
+    prestashop: "Partial refunds",
     medusa: "Refund histories",
     adyen: "Split refund retries",
     stacksjs: "Refund requests",
@@ -320,6 +336,12 @@ $("tryOwn").onclick = () => {
   $("editor").focus();
 };
 $("example").onchange = (e) => choose(e.target.value);
+$("refundRule").onchange = (e) => {
+  // Change the expected amounts without losing the reader's selected checks.
+  const source = e.target.value === "restore" ? samples.prestashopRestore : samples.prestashop;
+  docs.prestashop.cases = structuredClone(source.cases);
+  showMode(mode);
+};
 $("reset").onclick = () => {
   if (
     current === "custom" &&
@@ -329,6 +351,7 @@ $("reset").onclick = () => {
     return;
   if (current === "custom") own = starter;
   else docs[current] = structuredClone(samples[current]);
+  if (current === "prestashop") $("refundRule").querySelector('[value="keep"]').checked = true;
   $("jsonMode").disabled = false;
   choose(current);
 };
@@ -354,12 +377,16 @@ $("editor").oninput = () => {
 
 function comparison(a, b, contrast) {
   const { key } = contrast;
-  const values = current === "adyen" && key
-    ? [a, b].map((row) => adyenValue(key, row.facts[key]))
-    : contrast.values;
+  let values = contrast.values;
+  let gap = key ? nameOf(key) : "No separating field";
+  if (current === "prestashop") {
+    gap = "Expected at three";
+    values = [expected(a), expected(b)];
+  } else if (current === "adyen" && key) {
+    values = [a, b].map((row) => caseValue(current, key, row.facts[key]));
+  }
   const first = escape(caseId(a.id)),
     second = escape(caseId(b.id));
-  const gap = key ? nameOf(key) : "No separating field";
 
   return `<button class="pair" aria-label="Compare ${first} and ${second}" aria-pressed="false">
     <span class="badges"><span class="chip">${first}</span><span class="chip">${second}</span></span>
@@ -372,7 +399,7 @@ function drawAnalysis(r) {
   const title = n ? (n === 1 ? "1 conflict" : n + " conflicts") : "No conflicts";
   const set = r.minimum_additions[0] || [];
   const detail = n
-    ? current === "medusa" || current === "stacksjs" || current === "adyen"
+    ? ["medusa", "stacksjs", "adyen", "prestashop"].includes(current)
       ? "Different outcomes look identical to your test."
       : "One example pair from each group of matching values with different outcomes."
     : "Your checks distinguish the different outcomes in this sample.";
@@ -417,7 +444,7 @@ function drawAnalysis(r) {
   pairs.forEach((el, i) => {
     const [a, b] = r.witnesses[i];
     const [first, second] =
-      current === "custom" ? active.contrasts[i].labels : [labelOf(a.outcome), labelOf(b.outcome)];
+      current === "custom" ? active.contrasts[i].labels : [expected(a), expected(b)];
     let text =
       caseId(a.id) +
       " (" +
@@ -505,7 +532,7 @@ async function asset(url) {
 }
 try {
   [samples, starter] = await Promise.all([
-    retryOnce(async () => (await asset("./examples.json?v=3")).json()),
+    retryOnce(async () => (await asset("./examples.json?v=4")).json()),
     retryOnce(async () => (await asset("./starter.json")).text()),
   ]);
   docs = structuredClone(samples);

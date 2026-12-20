@@ -21,8 +21,8 @@
     />
     <link rel="icon" href="./mark.svg" />
     <link rel="preload" href="./fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="./style.css?v=3" />
-    <script type="module" src="./app.mjs?v=3"></script>
+    <link rel="stylesheet" href="./style.css?v=4" />
+    <script type="module" src="./app.mjs?v=4"></script>
   </head>
   <body>
     <header>
@@ -51,6 +51,7 @@
           <span data-icon="layers"></span>
           <select id="example" aria-label="Choose an example">
             <option value="medusa">Medusa refund retries</option>
+            <option value="prestashop">PrestaShop refunds</option>
             <option value="adyen">Adyen split refunds</option>
             <option value="stacksjs">StacksJS fee flags</option>
             <option value="stripe">Stripe Connect fees</option>
@@ -86,6 +87,13 @@
               <p class="hint" id="hint">
                 Tick a column to include it in the test. Edit the amounts to try another refund.
               </p>
+              <fieldset id="refundRule" hidden>
+                <legend>When the quantity returns to three</legend>
+                <div>
+                  <label><input type="radio" name="refundRule" value="keep" checked />Keep capped amount</label>
+                  <label><input type="radio" name="refundRule" value="restore" />Restore original entry</label>
+                </div>
+              </fieldset>
               <div class="table-scroll" id="grid"></div>
               <div class="sheetfoot">
                 <button id="add"><span data-icon="plus"></span>Add case</button><span id="units"></span>
