@@ -20,8 +20,8 @@ for (const asset of [
   await copyFile("node_modules/pyodide/" + asset, "dist/runtime/" + asset);
 }
 for (const [type, family, weight] of [
-  ["-variable", "dm-sans", "wght"],
-  ["-variable", "bricolage-grotesque", "wght"],
+  ["-variable", "source-sans-3", "wght"],
+  ["-variable", "literata", "wght"],
   ["", "ibm-plex-mono", "500"],
 ]) {
   const path = "node_modules/@fontsource" + type + "/" + family + "/";

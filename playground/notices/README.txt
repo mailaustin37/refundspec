@@ -18,6 +18,6 @@ Emscripten 5.0.3. See emscripten.txt.
 Source https://github.com/emscripten-core/emscripten/tree/5.0.3
 
 The Latin web fonts are distributed via Fontsource under the SIL Open Font Licence.
-DM Sans, ../fonts/dm-sans-LICENSE.txt
-Bricolage Grotesque, ../fonts/bricolage-grotesque-LICENSE.txt
+Source Sans 3, ../fonts/source-sans-3-LICENSE.txt
+Literata, ../fonts/literata-LICENSE.txt
 IBM Plex Mono, ../fonts/ibm-plex-mono-LICENSE.txt

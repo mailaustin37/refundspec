@@ -388,7 +388,8 @@ function comparison(a, b, contrast) {
   const first = escape(caseId(a.id)),
     second = escape(caseId(b.id));
 
-  return `<button class="pair" aria-label="Compare ${first} and ${second}" aria-pressed="false">
+  return `<button class="pair" aria-pressed="false">
+    <span class="sr-only">Compare cases</span>
     <span class="badges"><span class="chip">${first}</span><span class="chip">${second}</span></span>
     <svg class="fork" viewBox="0 0 36 54" aria-hidden="true"><path d="M1 9H8C19 9 12 27 24 27H35M1 45H8C19 45 12 27 24 27"/></svg>
     <span class="contrast"><span>${escape(gap)}</span><strong>${escape(values[0])} <small>vs</small> ${escape(values[1])}</strong></span>
