@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "kind": "cases",
+  "observe": [
+    "cents"
+  ],
+  "candidates": [
+    "ref"
+  ],
+  "cases": [
+    {
+      "id": "old",
+      "outcome": "reject",
+      "facts": {
+        "ref": "none",
+        "cents": 0
+      }
+    },
+    {
+      "id": "fixed",
+      "outcome": "accept",
+      "facts": {
+        "ref": "B",
+        "cents": 500
+      }
+    },
+    {
+      "id": "wrong",
+      "outcome": "reject",
+      "facts": {
+        "ref": "A",
+        "cents": 500
+      }
+    },
+    {
+      "id": "short",
+      "outcome": "reject",
+      "facts": {
+        "ref": "B",
+        "cents": 499
+      }
+    }
+  ]
+}

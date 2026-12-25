@@ -448,6 +448,24 @@ thead th {
 th:first-child {
   width: 9%;
 }
+.solidus {
+  min-width: 0;
+}
+.solidus th:first-child {
+  width: 22%;
+}
+.solidus .chip,
+.solidus .fixed {
+  font-size: clamp(12px, 3.4vw, 14px);
+}
+@media (max-width: 400px) {
+  .solidus thead th {
+    font-size: 12px;
+  }
+  .solidus th:nth-child(3) {
+    width: 29%;
+  }
+}
 .medusa th:nth-last-child(2) {
   width: 19%;
 }

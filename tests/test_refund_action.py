@@ -44,6 +44,19 @@ class RefundActionTests(unittest.TestCase):
         self.assertEqual(summary.read_text(), run.stdout)
         return run.returncode, run.stdout, dict(line.split("=", 1) for line in outputs.read_text().splitlines())
 
+    def test_solidus_swap_loses_the_short_retry_even_when_the_count_stays_at_one(self):
+        amount = EXAMPLES / "solidus/retry-cases.json"
+        doc = json.loads(amount.read_text())
+        doc["observe"], doc["candidates"] = doc["candidates"], doc["observe"]
+        reference = self.snapshot(doc)
+        report = compare(amount, reference, "regressions")
+        self.assertEqual(report["verdict"], "fail")
+        self.assertEqual((report["before"], report["remaining"]), (1, 1))
+        self.assertEqual(report["examples"]["lost"], [["fixed", "short"]])
+        self.assertEqual(report["examples"]["recovered"], [["fixed", "wrong"]])
+        both = compare(amount, reference, "strict", head_add=["cents"])
+        self.assertEqual(both["verdict"], "clean")
+
     def test_equal_count_different_pair(self):
         report = compare(ADYEN, ADYEN, "advisory", ["request_count"], ["payment_refs"])
         self.assertEqual((report["before"], report["remaining"], report["persistent"]), (1, 1, 0))

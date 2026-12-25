@@ -11,6 +11,7 @@ body:
     attributes:
       label: What did you try?
       options:
+        - Solidus split retry
         - PrestaShop refunds
         - Adyen split refunds
         - Medusa refund retries
@@ -46,6 +47,7 @@ body:
       label: Where did you find the playground?
       options:
         - README or GitHub profile
+        - Solidus article
         - PrestaShop article
         - Adyen article
         - Medusa article

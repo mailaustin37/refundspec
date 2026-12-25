@@ -22,6 +22,7 @@ test("browser fixtures and Python sources match RefundSpec", () => {
     assert.equal(content, readFileSync("../refundspec/" + file, "utf8"));
   for (const [sample, path] of [
     ["medusa", "medusa/retries.json"],
+    ["solidus", "solidus/retry-cases.json"],
     ["prestashop", "prestashop/keep.json"],
     ["prestashopRestore", "prestashop/restore.json"],
     ["adyen", "adyen/retry-cases.json"],
@@ -93,10 +94,32 @@ test("comparisons retain exact integers and distinguish strings from numbers", (
 });
 import { adyenValue, caseValue, exampleFromHash } from "../dist/model.mjs";
 test("article links open the matching fixtures without accepting arbitrary inputs", () => {
-  for (const name of ["stacksjs", "medusa", "stripe", "adyen", "prestashop", "custom"])
+  for (const name of ["stacksjs", "medusa", "stripe", "adyen", "prestashop", "solidus", "custom"])
     assert.equal(exampleFromHash("#" + name), name);
   for (const hash of ["", "#bogus", "#constructor", "#__proto__", "#medusa?amount=5", "#prestashopRestore"])
     assert.equal(exampleFromHash(hash), "medusa");
+});
+test("Solidus swaps the missed retry and keeps the article's references and cents in exports", () => {
+  const { solidus } = samples;
+  const article = readFileSync("../articles/solidus-refunds.md", "utf8");
+  assert.deepEqual(JSON.parse(article.split("```json\n")[1].split("\n```")[0]), solidus);
+  assert.equal(caseValue("solidus", "ref", "none"), "No retry");
+  assert.equal(caseValue("solidus", "ref", "B"), "B");
+  assert.equal(caseValue("solidus", "cents", 500), "$5.00");
+  assert.equal(caseValue("solidus", "cents", 499), "$4.99");
+  for (const [fields, missed, suggestion] of [
+    [[], "wrong", "ref"],
+    [["ref", "cents"], "short", "cents"],
+    [["ref"], null, null],
+  ]) {
+    const result = fromTable(solidus, fields);
+    assert.deepEqual(JSON.parse(result.raw).cases, solidus.cases);
+    assert.deepEqual(result.report.witnesses.map((pair) => pair.map((c) => c.id)), missed ? [["fixed", missed]] : []);
+    if (missed) assert.deepEqual(result.report.minimum_additions, [[suggestion]]);
+    const test = spawnSync("python3", ["-I", "-"], { input: result.test, encoding: "utf8" });
+    assert.equal(test.status, missed ? 1 : 0, test.stderr);
+    assert.match(test.stderr, missed ? /look identical/ : /OK/);
+  }
 });
 test("PrestaShop compares the same five cases under two rules and exports the selected outcomes", () => {
   const { prestashop: keep, prestashopRestore: restore } = samples;

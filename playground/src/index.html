@@ -11,18 +11,18 @@
     <title>RefundSpec Playground | Test refund assertions in your browser</title>
     <meta
       name="description"
-      content="Try refund examples for Adyen, Medusa, StacksJS and Stripe Connect. Find matching observations with different outcomes and export a Python test."
+      content="Try refund tests for Solidus, PrestaShop, Adyen, Medusa, StacksJS and Stripe Connect. Compare payment outcomes and export a Python test."
     />
     <link rel="canonical" href="https://mailaustin37.github.io/refundspec/" />
     <meta property="og:title" content="Which refunds look identical to your test?" />
     <meta
       property="og:description"
-      content="Try five refund histories in RefundSpec. Change what your test checks and export a standalone regression test."
+      content="Compare refund cases in RefundSpec. Change what your test checks and export a standalone regression test."
     />
     <link rel="icon" href="./mark.svg" />
     <link rel="preload" href="./fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="./style.css?v=5" />
-    <script type="module" src="./app.mjs?v=5"></script>
+    <link rel="stylesheet" href="./style.css?v=6" />
+    <script type="module" src="./app.mjs?v=6"></script>
   </head>
   <body>
     <header>
@@ -51,6 +51,7 @@
           <span data-icon="layers"></span>
           <select id="example" aria-label="Choose an example">
             <option value="medusa">Medusa refund retries</option>
+            <option value="solidus">Solidus split retry</option>
             <option value="prestashop">PrestaShop refunds</option>
             <option value="adyen">Adyen split refunds</option>
             <option value="stacksjs">StacksJS fee flags</option>
@@ -96,7 +97,9 @@
               </fieldset>
               <div class="table-scroll" id="grid"></div>
               <div class="sheetfoot">
-                <button id="add"><span data-icon="plus"></span>Add case</button><span id="units"></span>
+                <button id="add"><span data-icon="plus"></span>Add case</button>
+                <button id="swapCheck" hidden></button>
+                <span id="units"></span>
               </div>
             </div>
             <div id="jsonView" hidden>

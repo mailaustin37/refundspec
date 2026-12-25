@@ -9,7 +9,7 @@ import {
   retryOutcome,
   toggle,
   exampleFromHash,
-} from "./model.mjs?v=4";
+} from "./model.mjs?v=5";
 import { icon } from "./icons.mjs";
 
 const $ = (id) => document.getElementById(id);
@@ -128,6 +128,10 @@ function outcome(c) {
 }
 
 const tableHelp = {
+  solidus: [
+    "A $10 order was split between two $5 payments. The refund to A succeeded and B’s failed. Which retry sends the remaining $5 to B?",
+    "JSON amounts are in cents.",
+  ],
   prestashop: [
     "Start with three €10 items. Reduce the quantity to two. Which fields tell you what to refund when it goes back up?",
     "Expected shows the refund at three items under your rule. JSON amounts are in cents.",
@@ -183,6 +187,15 @@ function grid() {
     `<table class="${current}"><thead><tr><th scope="col">Case</th>${th}<th scope="col">${resultHeading}</th>${recorded ? "" : '<th scope="col" aria-label="Remove"></th>'}</tr></thead><tbody>${rows}</tbody></table>`;
   $("add").hidden = recorded;
   $("add").disabled = d.cases.length >= 26;
+  const swap = $("swapCheck");
+  swap.hidden = current !== "solidus" || d.observe.length !== 1;
+  if (!swap.hidden) {
+    swap.textContent = checked("cents") ? "Check payment instead" : "Check amount instead";
+    swap.onclick = () => {
+      [d.observe, d.candidates] = [d.candidates, d.observe];
+      showMode("table");
+    };
+  }
   [$("hint").textContent, $("units").textContent] = tableHelp[current];
 }
 function showMode(next) {
@@ -207,6 +220,12 @@ function showMode(next) {
   queue();
 }
 const guide = {
+  solidus: [
+    "Why did the retry matter?",
+    "In the old run Solidus marked the $10 return as reimbursed without retrying B. With the fix, it retried B once for $5. The wrong and short cases are deliberate edits to the recorded request. Swap the check, then tick both columns.",
+    "Read the Solidus investigation",
+    "/blob/main/articles/solidus-refunds.md",
+  ],
   prestashop: [
     "Why did €20.01 become €30?",
     "In C the form capped €20.01 at €20 and remembered it as a suggestion. In D the €20 entry needed no cap. Back at three items the proposed code showed €30 in C and €20 in D. Tick Edited, then try both rules. What else would you need to restore the original entry?",
@@ -263,6 +282,7 @@ function choose(next) {
   $("article").href = repo + href;
   $("article").innerHTML = name + icon("out");
   $("histories").textContent = {
+    solidus: "Split payment retries",
     prestashop: "Partial refunds",
     medusa: "Refund histories",
     adyen: "Split refund retries",
@@ -382,7 +402,7 @@ function comparison(a, b, contrast) {
   if (current === "prestashop") {
     gap = "Expected at three";
     values = [expected(a), expected(b)];
-  } else if (current === "adyen" && key) {
+  } else if ((current === "adyen" || current === "solidus") && key) {
     values = [a, b].map((row) => caseValue(current, key, row.facts[key]));
   }
   const first = escape(caseId(a.id)),
@@ -399,11 +419,16 @@ function drawAnalysis(r) {
   const n = r.ambiguous_groups;
   const title = n ? (n === 1 ? "1 conflict" : n + " conflicts") : "No conflicts";
   const set = r.minimum_additions[0] || [];
-  const detail = n
+  let detail = n
     ? ["medusa", "stacksjs", "adyen", "prestashop"].includes(current)
       ? "Different outcomes look identical to your test."
       : "One example pair from each group of matching values with different outcomes."
     : "Your checks distinguish the different outcomes in this sample.";
+  if (current === "solidus" && n) {
+    detail = r.observed.includes("cents")
+      ? "Both retries are for $5.00. One goes back to A, which already received its refund."
+      : "Both retries go to B. One leaves the customer a cent short.";
+  }
   const suggested = set.map(nameOf);
   let advice = "";
   if (n && !set.length)
@@ -533,7 +558,7 @@ async function asset(url) {
 }
 try {
   [samples, starter] = await Promise.all([
-    retryOnce(async () => (await asset("./examples.json?v=4")).json()),
+    retryOnce(async () => (await asset("./examples.json?v=5")).json()),
     retryOnce(async () => (await asset("./starter.json")).text()),
   ]);
   docs = structuredClone(samples);

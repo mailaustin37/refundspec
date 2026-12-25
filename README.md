@@ -10,6 +10,7 @@ RefundSpec checks whether the fields in a test can distinguish different expecte
 
 | What would your test miss? | Try it in the playground |
 | --- | --- |
+| A $5 retry on the wrong payment, or a retry one cent short | [Solidus split retry](https://mailaustin37.github.io/refundspec/#solidus) |
 | A capped refund that jumps back to €30 | [PrestaShop refunds](https://mailaustin37.github.io/refundspec/#prestashop) |
 | The right total sent to the wrong card | [Adyen split refunds](https://mailaustin37.github.io/refundspec/#adyen) |
 | A stale total after a successful refund | [Medusa refund retries](https://mailaustin37.github.io/refundspec/#medusa) |
@@ -27,6 +28,18 @@ One €25 refund should go to card B. A test that checks the total and the reque
 The [RefundSpec Action](action/README.md) shows which cases a test can no longer tell apart, which it now distinguishes and which both versions miss. The [example workflow](https://github.com/mailaustin37/refundspec/actions/workflows/refundspec-preview.yml) also checks whether a Stripe Connect refund returns the application fee. It uses synthetic inputs and makes no live payment requests.
 
 To try the [development preview](https://github.com/mailaustin37/refundspec/releases/tag/action-v0.1.0-dev.1), export the fields your tests compare against the same labelled examples before and after a change. Start in `advisory` mode to see the result in your job summary. [Add the Action to your workflow](action/README.md#use-the-action-in-your-project) or [run the example locally](action/README.md#try-the-example-without-a-github-account).
+
+## [Two $5 refunds and a missing retry in Solidus](articles/solidus-refunds.md)
+
+Solidus marked a $10 reimbursement complete in a local test. The gateway had accepted only $5. After the fix, the retry went to the second payment. Would your test catch a retry on the first payment instead?
+
+[Try the four Solidus cases](https://mailaustin37.github.io/refundspec/#solidus). Choose **Check payment instead**. The count stays at one conflict, but the missed case changes. Tick **Amount** as well to catch both mistakes.
+
+To check the [same cases](examples/solidus/retry-cases.json) offline, run this from the project root. The example already checks the amount in cents.
+
+```sh
+python3 -m refundspec examples/solidus/retry-cases.json --add ref
+```
 
 ## [Why €20.01 became €30 in a PrestaShop refund test](articles/prestashop-refunds.md)
 
