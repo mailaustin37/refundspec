@@ -20,6 +20,14 @@ RefundSpec checks whether the fields in a test can distinguish different expecte
 
 [Which assertion did you change or keep?](https://github.com/mailaustin37/refundspec/issues/new?template=playground.yml) A short public report helps me improve the examples. You can also [join the £25 marketplace pilot](https://github.com/mailaustin37/refundspec/issues/1).
 
+## Compare refund tests in GitHub Actions
+
+One €25 refund should go to card B. A test that checks the total and the request count misses a refund to the wrong card. Swap the count for the set of card references and the test catches that mistake, but now two €12.50 requests to card B look like one €25 request. Both versions miss one case.
+
+The [RefundSpec Action](action/README.md) shows which cases a test can no longer tell apart, which it now distinguishes and which both versions miss. The [example workflow](https://github.com/mailaustin37/refundspec/actions/workflows/refundspec-preview.yml) also checks whether a Stripe Connect refund returns the application fee. It uses synthetic inputs and makes no live payment requests.
+
+To try the [development preview](https://github.com/mailaustin37/refundspec/releases/tag/action-v0.1.0-dev.1), export the fields your tests compare against the same labelled examples before and after a change. Start in `advisory` mode to see the result in your job summary. [Add the Action to your workflow](action/README.md#use-the-action-in-your-project) or [run the example locally](action/README.md#try-the-example-without-a-github-account).
+
 ## [Why €20.01 became €30 in a PrestaShop refund test](articles/prestashop-refunds.md)
 
 Three items cost €10 each. A merchant enters €25, reduces the quantity to two and puts it back to three. Should the refund stay at €20 or return to €25?

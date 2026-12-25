@@ -1,0 +1,64 @@
+name: RefundSpec assertion comparison
+description: Find refund cases a changed test can no longer distinguish
+inputs:
+  base:
+    description: Original RefundSpec input file
+    required: true
+  head:
+    description: Proposed input with the same labelled examples
+    required: true
+  base-add:
+    description: Extra candidate fields checked before, separated by spaces
+    default: ""
+    required: false
+  head-add:
+    description: Extra candidate fields checked after, separated by spaces
+    default: ""
+    required: false
+  mode:
+    description: "advisory reports, regressions blocks newly missed pairs, strict blocks all missed pairs"
+    default: advisory
+    required: false
+outputs:
+  verdict:
+    description: clean, attention, fail or invalid
+    value: ${{ steps.compare.outputs.verdict }}
+  cases:
+    description: Number of examples
+    value: ${{ steps.compare.outputs.cases }}
+  pairs:
+    description: Pairs requiring different outcomes
+    value: ${{ steps.compare.outputs.pairs }}
+  lost:
+    description: Pairs the original check distinguished and the proposed check misses
+    value: ${{ steps.compare.outputs.lost }}
+  recovered:
+    description: Pairs now distinguished
+    value: ${{ steps.compare.outputs.recovered }}
+  persistent:
+    description: Pairs missed by both checks
+    value: ${{ steps.compare.outputs.persistent }}
+  remaining:
+    description: Pairs still missed after the change
+    value: ${{ steps.compare.outputs.remaining }}
+  report:
+    description: Path to the JSON report for this job
+    value: ${{ steps.compare.outputs.report }}
+runs:
+  using: composite
+  steps:
+    - name: Compare refund checks
+      id: compare
+      shell: bash
+      env:
+        BASE_PATH: ${{ inputs.base }}
+        HEAD_PATH: ${{ inputs.head }}
+        BASE_ADD: ${{ inputs.base-add }}
+        HEAD_ADD: ${{ inputs.head-add }}
+        POLICY: ${{ inputs.mode }}
+      run: |
+        set -euo pipefail
+        out="$(mktemp -d "$RUNNER_TEMP/refundspec.XXXXXXXX")"
+        python3 -I -B "$GITHUB_ACTION_PATH/action/compare.py" \
+          --base="$BASE_PATH" --head="$HEAD_PATH" --base-add="$BASE_ADD" --head-add="$HEAD_ADD" \
+          --mode="$POLICY" --report-dir="$out"

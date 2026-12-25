@@ -1,0 +1,86 @@
+name: RefundSpec comparison preview
+on:
+  workflow_dispatch:
+    inputs:
+      policy:
+        description: Policy for the Adyen assertion change
+        type: choice
+        required: true
+        default: advisory
+        options: [advisory, regressions, strict]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        if: env.ACT != 'true'
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        if: env.ACT != 'true'
+        with:
+          node-version: "26"
+          package-manager-cache: false
+      - name: Record Stripe requests in memory with networking disabled
+        working-directory: examples/stripe-connect
+        run: |
+          npm ci --ignore-scripts --no-fund --no-audit
+          mkdir -p ../../results
+          node --permission --allow-fs-read=. capture.cjs --print > ../../results/requests.json
+          node --permission --allow-fs-read=. --allow-fs-read=../../results --allow-fs-write=../../results assertions.cjs ../../results
+      - name: Add the application fee check
+        id: stripe
+        uses: ./
+        with:
+          base: results/transfer.json
+          head: results/transfer-and-fee.json
+          mode: strict
+      - name: Check that the fee decision is now visible
+        env:
+          RESULT: ${{ steps.stripe.outputs.verdict }}
+          RECOVERED: ${{ steps.stripe.outputs.recovered }}
+          REPORT: ${{ steps.stripe.outputs.report }}
+        run: |
+          test "$RESULT" = clean
+          test "$RECOVERED" = 1
+          python3 -I - <<'PY'
+          import json, os, pathlib
+          data = json.loads(pathlib.Path(os.environ['REPORT']).read_text())
+          assert data['examples']['recovered'] == [['reversal', 'reversal-and-fee']]
+          print('Stripe verified. Keeping the fee and returning it are now distinct.')
+          PY
+      - name: Swap request count for payment references
+        id: adyen
+        uses: ./
+        with:
+          base: examples/adyen/retry-cases.json
+          head: examples/adyen/retry-cases.json
+          base-add: request_count
+          head-add: payment_refs
+          mode: ${{ inputs.policy }}
+      - name: Check that the new ambiguity was reported in advisory mode
+        if: inputs.policy == 'advisory'
+        env:
+          RESULT: ${{ steps.adyen.outputs.verdict }}
+          LOST: ${{ steps.adyen.outputs.lost }}
+          RECOVERED: ${{ steps.adyen.outputs.recovered }}
+          REPORT: ${{ steps.adyen.outputs.report }}
+        run: |
+          test "$RESULT" = attention
+          test "$LOST" = 1
+          test "$RECOVERED" = 1
+          python3 -I - <<'PY'
+          import json, os, pathlib
+          data = json.loads(pathlib.Path(os.environ['REPORT']).read_text())
+          assert data['examples']['recovered'] == [['A', 'C']]
+          assert data['examples']['lost'] == [['A', 'D']]
+          assert data['before'] == data['remaining'] == 1
+          assert data['minimum_additions'] == [['request_count']]
+          print('Adyen verified. One pair lost, one recovered, total unchanged.')
+          PY
