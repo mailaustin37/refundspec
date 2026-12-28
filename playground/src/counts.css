@@ -1,0 +1,46 @@
+#measure[hidden] { display: none; }
+#measure {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 14px;
+  row-gap: 4px;
+  margin: 0 0 20px;
+  border-block: 1px solid var(--line);
+  padding: 12px 0;
+  color: var(--quiet);
+  font: 400 15px/1.4 var(--ui);
+}
+#measure label {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  font-weight: 650;
+  color: var(--ink);
+}
+#measure input {
+  accent-color: var(--purple);
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  align-self: center;
+}
+#measure details { order: 2; }
+#measure details[open] { width: 100%; }
+#measure summary {
+  color: var(--purple);
+  cursor: pointer;
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+#measure p { max-width: 79ch; margin: 5px 0 0; }
+@media(max-width: 1020px) {
+  #usageNote { flex-basis: 100%; }
+  #measure { row-gap: 7px; }
+}
+@media(max-width: 570px) {
+  #measure { font-size: 14px; column-gap: 9px; }
+  #measure label { font-size: 15px; }
+  #measure summary { padding-block: 4px; }
+}

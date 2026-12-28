@@ -6,7 +6,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' 'wasm-unsafe-eval'"
+      content="default-src 'self'; connect-src 'self' https://refundspec-pilot.mailnosa60.workers.dev/count; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' 'wasm-unsafe-eval'"
     />
     <title>RefundSpec Playground | Test refund assertions in your browser</title>
     <meta
@@ -22,7 +22,8 @@
     <link rel="icon" href="./mark.svg" />
     <link rel="preload" href="./fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="./style.css?v=6" />
-    <script type="module" src="./app.mjs?v=6"></script>
+    <link rel="stylesheet" href="./counts.css" />
+    <script type="module" src="./app.mjs?v=7"></script>
   </head>
   <body>
     <header>
@@ -45,6 +46,16 @@
           <h1>Which refunds look identical?</h1>
           <p>Choose what your test checks. Find cases with matching values but different outcomes.</p>
         </div>
+      </section>
+      <section id="measure" aria-label="Optional usage counts" hidden>
+        <label><input id="shareUsage" type="checkbox" autocomplete="off" aria-describedby="usageNote" />
+          <span>Share usage counts for this page</span></label>
+        <span id="usageNote">Optional. Your refund data stays in this tab. Untick to stop.</span>
+        <details><summary>What gets counted?</summary>
+          <p>Count edits to a built-in example, opening the JSON workspace, checking changed cases and requesting Python or JSON exports of those cases. Each action counts once per page load. Opting in with the workspace open counts that view.</p>
+          <p>Sharing is off by default and resets on reload. If you opt in, the counter sends only the action name to Cloudflare. It uses no cookies or visitor IDs. Cloudflare processes network information such as your IP address to handle the request.</p>
+          <p>RefundSpec keeps daily totals for up to 30 days to see which features people try. Unticking stops future counts and leaves earlier totals unchanged. This pilot ends on 27 January 2027 at 23:00 UTC.</p>
+        </details>
       </section>
       <div class="tools">
         <div class="select-wrap">

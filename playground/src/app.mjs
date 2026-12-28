@@ -37,6 +37,13 @@ let samples,
   failure = false;
 const doc = () => docs[current];
 const rawData = () => (current === "custom" ? own : pretty(doc()));
+let usage, changedCases, copied = "", queuedAction = null, exportTicket = null;
+// The checker still starts when optional measurement code is unavailable.
+void Promise.all([import("./counts.mjs"), import("./case-changes.mjs")])
+  .then(([counts, cases]) => {
+    changedCases = cases.hasDifferentCases;
+    usage = counts.install();
+  }).catch(() => {});
 const caseId = (id) =>
   current === "stripe" ? String.fromCharCode(65 + doc().cases.findIndex((c) => c.id === id)) : id;
 
@@ -73,7 +80,7 @@ async function start() {
   $("runtime").className = "ready";
   const invalid = mode === "table" && $("grid").querySelector("[aria-invalid=true]");
   if (invalid) return errorPanel("Enter a whole number for " + invalid.getAttribute("aria-label") + ".");
-  queue();
+  queue(0, null, queuedAction);
 }
 function onAnalysis({ data }) {
   if (failure || data.id !== seq) return;
@@ -81,8 +88,19 @@ function onAnalysis({ data }) {
   active = data;
   $("export").disabled = false;
   drawAnalysis(data.report);
+  const action = queuedAction;
+  queuedAction = null;
+  if (!action || !usage || action.ticket === null || action.ticket !== usage.capture()) return;
+  if (action.kind === "example" && current !== "custom") {
+    usage.record("example_edit", action.ticket);
+  } else if (action.kind === "edit" && current === "custom" && changedCases(data.raw, starter, samples, copied)) {
+    exportTicket = action.ticket;
+    usage.record("cases_checked", action.ticket);
+  }
 }
 function invalidate() {
+  queuedAction = null;
+  exportTicket = null;
   clearTimeout(timer);
   active = null;
   seq++;
@@ -91,9 +109,11 @@ function invalidate() {
   for (const el of $("analysis").querySelectorAll("button")) el.disabled = true;
   closeExport();
 }
-function queue(delay = 0) {
-  if (failure || !worker) return;
+function queue(delay = 0, kind = null, action = null) {
+  if (failure) return;
   invalidate();
+  queuedAction = action || (kind && usage ? {kind, ticket:usage.capture()} : null);
+  if (!worker) return;
   timer = setTimeout(() => worker.postMessage({ id: seq, raw: rawData() }), delay);
 }
 function markPair(ids = []) {
@@ -193,12 +213,12 @@ function grid() {
     swap.textContent = checked("cents") ? "Check payment instead" : "Check amount instead";
     swap.onclick = () => {
       [d.observe, d.candidates] = [d.candidates, d.observe];
-      showMode("table");
+      showMode("table", "example");
     };
   }
   [$("hint").textContent, $("units").textContent] = tableHelp[current];
 }
-function showMode(next) {
+function showMode(next, action = null) {
   mode = next;
   const table = mode === "table";
   $("tableView").hidden = !table;
@@ -217,7 +237,7 @@ function showMode(next) {
       : "This JSON matches the current table. Edit a copy to choose your own fields or labels.";
   if (table) grid();
   else $("editor").value = rawData();
-  queue();
+  queue(0, action);
 }
 const guide = {
   solidus: [
@@ -291,6 +311,7 @@ function choose(next) {
     custom: "Your cases",
   }[current];
   showMode(current === "custom" ? "json" : "table");
+  if (current === "custom") usage?.record("editor_open", usage.capture());
 }
 function disableForInput(invalid) {
   for (const el of $("grid").querySelectorAll("input[type=checkbox]")) {
@@ -317,7 +338,7 @@ $("grid").addEventListener("input", (e) => {
       "Enter a whole number from 0 to 999999999 for " + invalid.getAttribute("aria-label") + ".",
     );
   }
-  queue(100);
+  queue(100, "example");
 });
 $("grid").addEventListener("change", (e) => {
   if (e.target.type !== "checkbox") return;
@@ -329,7 +350,7 @@ $("grid").addEventListener("change", (e) => {
   $("grid")
     .querySelector('input[value="' + field + '"]')
     .focus({ preventScroll: true });
-  queue();
+  queue(0, "example");
 });
 $("grid").addEventListener("click", (e) => {
   const btn = e.target.closest(".remove");
@@ -340,7 +361,7 @@ $("grid").addEventListener("click", (e) => {
   if (doc().cases.length === 2) for (const el of $("grid").querySelectorAll(".remove")) el.disabled = true;
   const invalid = $("grid").querySelector("[aria-invalid=true]");
   disableForInput(Boolean(invalid));
-  if (!invalid) queue();
+  if (!invalid) queue(0, "example");
   else errorPanel("Enter a whole number for " + invalid.getAttribute("aria-label") + ".");
 });
 $("add").onclick = () => {
@@ -349,7 +370,7 @@ $("add").onclick = () => {
   doc().cases.push(row);
   grid();
   $("grid").querySelector("tr:last-child td input").select();
-  queue();
+  queue(0, "example");
 };
 $("tryOwn").onclick = () => {
   choose("custom");
@@ -360,7 +381,7 @@ $("refundRule").onchange = (e) => {
   // Change the expected amounts without losing the reader's selected checks.
   const source = e.target.value === "restore" ? samples.prestashopRestore : samples.prestashop;
   docs.prestashop.cases = structuredClone(source.cases);
-  showMode(mode);
+  showMode(mode, "example");
 };
 $("reset").onclick = () => {
   if (
@@ -369,7 +390,10 @@ $("reset").onclick = () => {
     !window.confirm("Replace your JSON draft with the two starter cases?")
   )
     return;
-  if (current === "custom") own = starter;
+  if (current === "custom") {
+    own = starter;
+    copied = "";
+  }
   else docs[current] = structuredClone(samples[current]);
   if (current === "prestashop") $("refundRule").querySelector('[value="keep"]').checked = true;
   $("jsonMode").disabled = false;
@@ -386,13 +410,14 @@ $("copyToCustom").onclick = () => {
   )
     return;
   own = next;
+  copied = next;
   choose("custom");
   $("editor").focus();
 };
 $("editor").oninput = () => {
   if (current !== "custom") return;
   own = $("editor").value;
-  queue(240);
+  queue(240, "edit");
 };
 
 function comparison(a, b, contrast) {
@@ -510,7 +535,7 @@ function drawAnalysis(r) {
   if ($("apply"))
     $("apply").onclick = () => {
       for (const field of set) toggle(doc(), field);
-      showMode(mode);
+      showMode(mode, "example");
     };
   if ($("takeTest")) $("takeTest").onclick = () => download(true);
 }
@@ -546,6 +571,8 @@ function download(test) {
   a.href = URL.createObjectURL(blob);
   a.download = test ? "test_refundspec_" + current + ".py" : "refundspec_" + current + ".json";
   a.click();
+  if (current === "custom" && exportTicket !== null)
+    usage?.record(test ? "python_requested" : "json_requested", exportTicket);
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
   closeExport();
 }

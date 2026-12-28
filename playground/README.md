@@ -18,7 +18,15 @@ Export a standalone Python test before and after changing the observed fields. R
 
 ## Data and limitations
 
-The static site loads fonts, the examples and the Python runtime from the same origin. RefundSpec runs in a browser worker. Cases are kept in the tab until reload. Nothing in the editor is added to a URL or copied into a feedback form. There are no tracking scripts or usage events. The hosting provider receives standard web requests for the site. Use synthetic data only.
+The static site loads fonts, the examples and the Python runtime from the same origin. RefundSpec runs in a browser worker. Cases are kept in the tab until reload. Nothing in the editor is added to a URL or copied into a feedback form. The hosting provider receives standard web requests for the site. Use synthetic data only.
+
+### Optional usage counts
+
+From 28 December 2026 at 23:00 UTC until 27 January 2027 at 23:00 UTC, the hosted playground offers an opt-in counter. It starts off and resets on reload. Untick the box to stop sharing. Local builds and the Python package do not send counts.
+
+With sharing on, the browser sends only an action name to a Cloudflare Worker. It counts a deliberate example change, opening the custom editor (including opting in with it open), checking changed cases, and requesting Python or JSON exports of checked changes. Each action counts once per page load. The automatic analysis on page load adds nothing.
+
+The counter uses no cookies or visitor IDs. Cloudflare handles connection information such as IP addresses. The database keeps only a UTC day, action and total for up to 30 days. It receives no refund details, source text or results. Counts help identify which features people try. They cannot establish how many people used the tool or whether a test ran after export.
 
 The display shows one pair per conflicting group, up to six groups. The suggestions take all groups into account. Results apply only to the supplied examples. No payment provider is contacted.
 
