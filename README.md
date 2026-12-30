@@ -10,6 +10,7 @@ RefundSpec checks whether the fields in a test can distinguish different expecte
 
 | What would your test miss? | Try it in the playground |
 | --- | --- |
+| Two $5.35 refunds counted as one | [dj-stripe monthly totals](https://mailaustin37.github.io/refundspec/#dj-stripe) |
 | A $5 retry on the wrong payment, or a retry one cent short | [Solidus split retry](https://mailaustin37.github.io/refundspec/#solidus) |
 | A capped refund that jumps back to €30 | [PrestaShop refunds](https://mailaustin37.github.io/refundspec/#prestashop) |
 | The right total sent to the wrong card | [Adyen split refunds](https://mailaustin37.github.io/refundspec/#adyen) |
@@ -28,6 +29,18 @@ One €25 refund should go to card B. A test that checks the total and the reque
 The [RefundSpec Action](action/README.md) shows which cases a test can no longer tell apart, which it now distinguishes and which both versions miss. The [example workflow](https://github.com/mailaustin37/refundspec/actions/workflows/refundspec-preview.yml) also checks whether a Stripe Connect refund returns the application fee. It uses synthetic inputs and makes no live payment requests.
 
 To try the [development preview](https://github.com/mailaustin37/refundspec/releases/tag/action-v0.1.0-dev.1), export the fields your tests compare against the same labelled examples before and after a change. Start in `advisory` mode to see the result in your job summary. [Add the Action to your workflow](action/README.md#use-the-action-in-your-project) or [run the example locally](action/README.md#try-the-example-without-a-github-account).
+
+## [Why I tested dj-stripe with two $5.35 refunds](articles/dj-stripe-refunds.md)
+
+One charge has a $5.35 refund. The other has none. A test expecting $5.35 passes even if the report takes only the largest refund. What happens when both charges have a $5.35 refund?
+
+[Try the six dj-stripe cases](https://mailaustin37.github.io/refundspec/#dj-stripe). Tick **Equal refunds** to catch two more mistakes. Add **No paid charges** and **Paid with no refunds** to distinguish a missing total from zero.
+
+To check [the same recordings](examples/dj-stripe/cases.json) offline, run this from the project root.
+
+```sh
+python3 -m refundspec examples/dj-stripe/cases.json --add equal_pair --add no_paid --add paid_zero
+```
 
 ## [Two $5 refunds and a missing retry in Solidus](articles/solidus-refunds.md)
 

@@ -11,6 +11,7 @@ body:
     attributes:
       label: What did you try?
       options:
+        - dj-stripe monthly totals
         - Solidus split retry
         - PrestaShop refunds
         - Adyen split refunds
@@ -47,6 +48,7 @@ body:
       label: Where did you find the playground?
       options:
         - README or GitHub profile
+        - dj-stripe article
         - Solidus article
         - PrestaShop article
         - Adyen article

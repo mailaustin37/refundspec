@@ -9,7 +9,8 @@ import {
   retryOutcome,
   toggle,
   exampleFromHash,
-} from "./model.mjs?v=5";
+} from "./model.mjs?v=6";
+import { monthlyTable, monthlyResults } from "./dj-stripe.mjs";
 import { icon } from "./icons.mjs";
 
 const $ = (id) => document.getElementById(id);
@@ -148,6 +149,10 @@ function outcome(c) {
 }
 
 const tableHelp = {
+  "dj-stripe": [
+    "April’s two paid charges total $30.50. Only one has a refund, for $5.35. The test checks both totals. Each row shows a case that exposes a mistake. Tick a box to add that case to the test.",
+    "USD amounts. None means there was no total to report.",
+  ],
   solidus: [
     "A $10 order was split between two $5 payments. The refund to A succeeded and B’s failed. Which retry sends the remaining $5 to B?",
     "JSON amounts are in cents.",
@@ -177,6 +182,13 @@ const tableHelp = {
 function grid() {
   if (mode !== "table") return;
   const recorded = current !== "medusa";
+  $("add").hidden = recorded;
+  $("swapCheck").hidden = true;
+  [$("hint").textContent, $("units").textContent] = tableHelp[current];
+  if (current === "dj-stripe") {
+    $("grid").innerHTML = monthlyTable(doc());
+    return;
+  }
   const fields = columns[current];
   const d = doc();
   const checked = (k) => d.observe.includes(k);
@@ -205,7 +217,6 @@ function grid() {
   const resultHeading = current === "prestashop" ? "Expected" : "Outcome";
   $("grid").innerHTML =
     `<table class="${current}"><thead><tr><th scope="col">Case</th>${th}<th scope="col">${resultHeading}</th>${recorded ? "" : '<th scope="col" aria-label="Remove"></th>'}</tr></thead><tbody>${rows}</tbody></table>`;
-  $("add").hidden = recorded;
   $("add").disabled = d.cases.length >= 26;
   const swap = $("swapCheck");
   swap.hidden = current !== "solidus" || d.observe.length !== 1;
@@ -216,7 +227,6 @@ function grid() {
       showMode("table", "example");
     };
   }
-  [$("hint").textContent, $("units").textContent] = tableHelp[current];
 }
 function showMode(next, action = null) {
   mode = next;
@@ -240,6 +250,12 @@ function showMode(next, action = null) {
   queue(0, action);
 }
 const guide = {
+  "dj-stripe": [
+    "Why use two $5.35 refunds?",
+    "The largest refund and the sum of distinct amounts both give $5.35 for April. When both charges have a $5.35 refund, the total should be $10.70. The first row shows the original cents error. The other four mistakes were introduced in local copies to test the assertions.",
+    "Read the dj-stripe investigation",
+    "/blob/main/articles/dj-stripe-refunds.md",
+  ],
   solidus: [
     "Why did the retry matter?",
     "In the old run Solidus marked the $10 return as reimbursed without retrying B. With the fix, it retried B once for $5. The wrong and short cases are deliberate edits to the recorded request. Swap the check, then tick both columns.",
@@ -302,6 +318,7 @@ function choose(next) {
   $("article").href = repo + href;
   $("article").innerHTML = name + icon("out");
   $("histories").textContent = {
+    "dj-stripe": "Monthly refund totals",
     solidus: "Split payment retries",
     prestashop: "Partial refunds",
     medusa: "Refund histories",
@@ -454,6 +471,15 @@ function drawAnalysis(r) {
       ? "Both retries are for $5.00. One goes back to A, which already received its refund."
       : "Both retries go to B. One leaves the customer a cent short.";
   }
+  // The monthly table shows every comparison with the PR, including all
+  // missed pairs in the same conflict group. Other tables show one witness.
+  const monthly = current === "dj-stripe";
+  if (monthly) {
+    const { missed, rows } = monthlyResults(doc());
+    detail = missed
+      ? `${missed} ${missed === 1 ? "mistake gives" : "mistakes give"} the expected totals on every selected check. RefundSpec groups these matching results into one conflict.`
+      : `Your test catches all ${rows.length} mistakes. Untick Equal refunds to see which two slip through again.`;
+  }
   const suggested = set.map(nameOf);
   let advice = "";
   if (n && !set.length)
@@ -480,7 +506,7 @@ function drawAnalysis(r) {
   }
   $("analysis").innerHTML =
     `<div class="analysisHead"><span class="indicator ${n ? "warning" : "success"}">${icon(n ? "warning" : "right")}</span><h2>${title}</h2></div><p>${detail}</p>
-  <div class="pairs">${r.witnesses
+  <div class="pairs">${(monthly ? [] : r.witnesses)
     .slice(0, 6)
     .map(([a, b], i) => comparison(a, b, active.contrasts[i]))
     .join("")}</div>
@@ -569,7 +595,8 @@ function download(test) {
   });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = test ? "test_refundspec_" + current + ".py" : "refundspec_" + current + ".json";
+  // Python's unittest discovery expects importable module names.
+  a.download = test ? "test_refundspec_" + current.replaceAll("-", "_") + ".py" : "refundspec_" + current + ".json";
   a.click();
   if (current === "custom" && exportTicket !== null)
     usage?.record(test ? "python_requested" : "json_requested", exportTicket);
@@ -585,7 +612,7 @@ async function asset(url) {
 }
 try {
   [samples, starter] = await Promise.all([
-    retryOnce(async () => (await asset("./examples.json?v=5")).json()),
+    retryOnce(async () => (await asset("./examples.json?v=6")).json()),
     retryOnce(async () => (await asset("./starter.json")).text()),
   ]);
   docs = structuredClone(samples);

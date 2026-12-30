@@ -1,6 +1,8 @@
 # RefundSpec Playground
 
-Use the browser to check what a refund test can distinguish. Start with [Solidus split retry](https://mailaustin37.github.io/refundspec/#solidus), [PrestaShop refunds](https://mailaustin37.github.io/refundspec/#prestashop), [Adyen split refunds](https://mailaustin37.github.io/refundspec/#adyen), [Medusa retries](https://mailaustin37.github.io/refundspec/#medusa), [StacksJS fee flags](https://mailaustin37.github.io/refundspec/#stacksjs) or [Stripe Connect fees](https://mailaustin37.github.io/refundspec/#stripe).
+Use the browser to check what a refund test can distinguish. Start with [dj-stripe monthly totals](https://mailaustin37.github.io/refundspec/#dj-stripe), [Solidus split retry](https://mailaustin37.github.io/refundspec/#solidus), [PrestaShop refunds](https://mailaustin37.github.io/refundspec/#prestashop), [Adyen split refunds](https://mailaustin37.github.io/refundspec/#adyen), [Medusa retries](https://mailaustin37.github.io/refundspec/#medusa), [StacksJS fee flags](https://mailaustin37.github.io/refundspec/#stacksjs) or [Stripe Connect fees](https://mailaustin37.github.io/refundspec/#stripe).
+
+In the [dj-stripe example](../articles/dj-stripe-refunds.md), April’s charge and refund totals stay checked. Tick **Equal refunds** to catch two more mistakes, then **No paid charges** and **Paid with no refunds** to distinguish a missing total from zero. The table compares the proposed calculation with five alternatives. All the alternatives still matching the proposed result form one conflict group.
 
 In the [Solidus example](../articles/solidus-refunds.md), the amount alone makes the correct retry look identical to a retry on the wrong payment. Choose **Check payment instead** and compare the two requests to B. Tick **Amount** too. The JSON and Python downloads keep the original payment references and integer cents.
 

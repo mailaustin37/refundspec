@@ -11,7 +11,7 @@
     <title>RefundSpec Playground | Test refund assertions in your browser</title>
     <meta
       name="description"
-      content="Try refund tests for Solidus, PrestaShop, Adyen, Medusa, StacksJS and Stripe Connect. Compare payment outcomes and export a Python test."
+      content="Try refund tests for dj-stripe, Solidus, PrestaShop, Adyen, Medusa, StacksJS and Stripe Connect. Compare payment outcomes and export a Python test."
     />
     <link rel="canonical" href="https://mailaustin37.github.io/refundspec/" />
     <meta property="og:title" content="Which refunds look identical to your test?" />
@@ -21,9 +21,9 @@
     />
     <link rel="icon" href="./mark.svg" />
     <link rel="preload" href="./fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="./style.css?v=6" />
+    <link rel="stylesheet" href="./style.css?v=7" />
     <link rel="stylesheet" href="./counts.css" />
-    <script type="module" src="./app.mjs?v=7"></script>
+    <script type="module" src="./app.mjs?v=8"></script>
   </head>
   <body>
     <header>
@@ -62,6 +62,7 @@
           <span data-icon="layers"></span>
           <select id="example" aria-label="Choose an example">
             <option value="medusa">Medusa refund retries</option>
+            <option value="dj-stripe">dj-stripe monthly totals</option>
             <option value="solidus">Solidus split retry</option>
             <option value="prestashop">PrestaShop refunds</option>
             <option value="adyen">Adyen split refunds</option>

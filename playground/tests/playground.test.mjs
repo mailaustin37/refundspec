@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { loadPyodide } from "pyodide";
 import { connect } from "../dist/engine.mjs";
 import { newRow, retryOutcome, toggle } from "../dist/model.mjs";
+import { monthlyResults, monthlyTable } from "../dist/dj-stripe.mjs";
 
 const samples = JSON.parse(readFileSync("dist/examples.json", "utf8"));
 const files = Object.fromEntries(
@@ -22,6 +23,7 @@ test("browser fixtures and Python sources match RefundSpec", () => {
     assert.equal(content, readFileSync("../refundspec/" + file, "utf8"));
   for (const [sample, path] of [
     ["medusa", "medusa/retries.json"],
+    ["dj-stripe", "dj-stripe/cases.json"],
     ["solidus", "solidus/retry-cases.json"],
     ["prestashop", "prestashop/keep.json"],
     ["prestashopRestore", "prestashop/restore.json"],
@@ -94,10 +96,52 @@ test("comparisons retain exact integers and distinguish strings from numbers", (
 });
 import { adyenValue, caseValue, exampleFromHash } from "../dist/model.mjs";
 test("article links open the matching fixtures without accepting arbitrary inputs", () => {
-  for (const name of ["stacksjs", "medusa", "stripe", "adyen", "prestashop", "solidus", "custom"])
+  for (const name of ["stacksjs", "medusa", "stripe", "adyen", "prestashop", "solidus", "dj-stripe", "custom"])
     assert.equal(exampleFromHash("#" + name), name);
   for (const hash of ["", "#bogus", "#constructor", "#__proto__", "#medusa?amount=5", "#prestashopRestore"])
     assert.equal(exampleFromHash(hash), "medusa");
+});
+test("dj-stripe counts individual mistakes like the Action, even within one conflict group", () => {
+  const sample = samples["dj-stripe"];
+  const missedByMask = [4, 2, 3, 1, 3, 1, 2, 0];
+  const script = [
+    "import json, sys",
+    "from action.compare import compare",
+    "p = 'examples/dj-stripe/cases.json'",
+    "print(json.dumps(compare(p, p, 'advisory', head_add=sys.argv[1:])))",
+  ].join("\n");
+  for (const [mask, expected] of missedByMask.entries()) {
+    const extra = sample.candidates.filter((_, i) => mask & (1 << i));
+    const action = spawnSync("python3", ["-B", "-c", script, ...extra], { cwd: "..", encoding: "utf8" });
+    assert.equal(action.status, 0, action.stderr);
+    const comparison = JSON.parse(action.stdout);
+    const result = fromTable(sample, extra);
+    const doc = JSON.parse(result.raw);
+    assert.deepEqual(doc.cases, sample.cases);
+    const { rows, missed } = monthlyResults(doc);
+    assert.equal(missed, expected);
+    assert.equal(missed, comparison.remaining);
+    assert.deepEqual(
+      rows.filter((r) => !r.caught).map((r) => r.id).sort(),
+      comparison.examples.persistent.flat().filter((id) => id !== "proposed").sort(),
+    );
+    assert.match(monthlyTable(doc), new RegExp(`<caption>${5 - expected} of 5 mistakes caught</caption>`));
+    assert.equal(result.report.ambiguous_groups, expected ? 1 : 0);
+    assert.deepEqual(result.report.minimum_additions, comparison.minimum_additions);
+    const exported = spawnSync("python3", ["-I", "-"], { input: result.test, encoding: "utf8" });
+    assert.equal(exported.status, expected ? 1 : 0, exported.stderr);
+    assert.match(exported.stderr, expected ? /look identical/ : /OK/);
+  }
+});
+test("dj-stripe keeps equal refunds separate and distinguishes a missing total from zero", () => {
+  const { rows } = monthlyResults(samples["dj-stripe"]);
+  assert.deepEqual(rows.map((r) => [r.id, r.expected, r.reported]), [
+    ["old_cents", "$5.35", "$535.00"],
+    ["largest_only", "$10.70", "$5.35"],
+    ["distinct_values", "$10.70", "$5.35"],
+    ["empty_as_zero", "None", "$0.00"],
+    ["zero_as_empty", "$0.00", "None"],
+  ]);
 });
 test("Solidus swaps the missed retry and keeps the article's references and cents in exports", () => {
   const { solidus } = samples;

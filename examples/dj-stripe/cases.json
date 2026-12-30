@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "kind": "cases",
+  "observe": [
+    "april_amount",
+    "april_refund"
+  ],
+  "candidates": [
+    "equal_pair",
+    "no_paid",
+    "paid_zero"
+  ],
+  "cases": [
+    {
+      "id": "proposed",
+      "outcome": "accept",
+      "facts": {
+        "april_amount": "30.50",
+        "april_refund": "5.35",
+        "no_paid": null,
+        "equal_pair": "10.70",
+        "paid_zero": "0.00"
+      }
+    },
+    {
+      "id": "old_cents",
+      "outcome": "reject",
+      "facts": {
+        "april_amount": "30.50",
+        "april_refund": "535.00",
+        "no_paid": null,
+        "equal_pair": "1070.00",
+        "paid_zero": "0.00"
+      }
+    },
+    {
+      "id": "largest_only",
+      "outcome": "reject",
+      "facts": {
+        "april_amount": "30.50",
+        "april_refund": "5.35",
+        "no_paid": null,
+        "equal_pair": "5.35",
+        "paid_zero": "0.00"
+      }
+    },
+    {
+      "id": "distinct_values",
+      "outcome": "reject",
+      "facts": {
+        "april_amount": "30.50",
+        "april_refund": "5.35",
+        "no_paid": null,
+        "equal_pair": "5.35",
+        "paid_zero": "0.00"
+      }
+    },
+    {
+      "id": "empty_as_zero",
+      "outcome": "reject",
+      "facts": {
+        "april_amount": "30.50",
+        "april_refund": "5.35",
+        "no_paid": "0.00",
+        "equal_pair": "10.70",
+        "paid_zero": "0.00"
+      }
+    },
+    {
+      "id": "zero_as_empty",
+      "outcome": "reject",
+      "facts": {
+        "april_amount": "30.50",
+        "april_refund": "5.35",
+        "no_paid": null,
+        "equal_pair": "10.70",
+        "paid_zero": null
+      }
+    }
+  ]
+}

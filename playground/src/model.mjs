@@ -1,4 +1,9 @@
 export const names = {
+  april_amount: "April charges",
+  april_refund: "April refunds",
+  equal_pair: "Equal refunds",
+  no_paid: "No paid charges",
+  paid_zero: "Paid with no refunds",
   earlier: "Earlier refund",
   latest: "Latest refund",
   count: "Refund count",
@@ -28,6 +33,7 @@ export const headings = {
   second_retry_total: "Retry 2",
 };
 export const columns = {
+  "dj-stripe": ["april_amount", "april_refund", "equal_pair", "no_paid", "paid_zero"],
   medusa: ["earlier", "latest", "count", "first_retry_total", "second_retry_total"],
   adyen: ["total_cents", "request_count", "payment_refs"],
   solidus: ["cents", "ref"],
@@ -62,6 +68,7 @@ export function adyenValue(field, value) {
 }
 
 export function caseValue(example, key, value) {
+  if (example === "dj-stripe") return value === null ? "None" : "$" + value;
   if (example === "adyen") return adyenValue(key, value);
   if (example === "solidus") {
     if (key === "cents") return "$" + (value / 100).toFixed(2);
