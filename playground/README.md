@@ -8,7 +8,7 @@ In the [Solidus example](../articles/solidus-refunds.md), the amount alone makes
 
 In the [PrestaShop example](../articles/prestashop-refunds.md), tick **Edited** and switch between the two rules. The selected checks stay the same. **Expected** shows what the rule calls for when the quantity returns to three. The JSON and Python downloads use the selected rule, with amounts in cents.
 
-Click a pair to highlight the matching rows. Add one suggested field, then check what still looks identical. When you see no conflicts, the chosen fields separate the different outcomes in this sample. The incorrect cases still need attention.
+If the results show a pair, click it to highlight the matching rows. In dj-stripe, look for **Missed** in the table. Add one suggested check, then see what still looks identical. When you see no conflicts, the chosen fields separate the different outcomes in this sample. The incorrect cases still need attention.
 
 ## Check a test you maintain
 
@@ -30,7 +30,7 @@ With sharing on, the browser sends only an action name to a Cloudflare Worker. I
 
 The counter uses no cookies or visitor IDs. Cloudflare handles connection information such as IP addresses. The database keeps only a UTC day, action and total for up to 30 days. It receives no refund details, source text or results. Counts help identify which features people try. They cannot establish how many people used the tool or whether a test ran after export.
 
-The display shows one pair per conflicting group, up to six groups. The suggestions take all groups into account. Results apply only to the supplied examples. No payment provider is contacted.
+The dj-stripe table shows all five comparisons. Other examples show one pair per conflicting group, up to six groups. The suggestions take all groups into account. Results apply only to the supplied examples. No payment provider is contacted.
 
 ## Build and test
 
